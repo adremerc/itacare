@@ -1,23 +1,5 @@
-// Contas, estrada, comida, guia da casa, mapa e praias. Os números vêm de dados.js; aqui só se calcula e desenha.
-const dinheiro = v => 'R$\u00a0' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const redondo = v => 'R$\u00a0' + Math.round(v).toLocaleString('pt-BR');
-const numero = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+// Contas, estrada, comida, guia da casa, mapa e praias. Os números vêm de dados.js e as contas de contas.js; aqui só se desenha.
 
-// Faz todas as contas da viagem de uma vez. A da casa é em centavos, para fechar exata.
-function calcula() {
-  const c = CONTAS, e = ESTRADA, k = COMIDA, n = c.gente.length, cent = v => Math.round(v * 100);
-  const pago = c.pago.reduce((s, x) => s + cent(x[2]), 0), falta = cent(c.falta[2]), total = pago + falta;
-  const cota = Math.ceil(total / n), deQuemPagou = total - cota * (n - 1), ja = c.acertaram.filter(x => x !== c.quemPagou).length;
-  const ida = e.ate + e.mar, tudo = ida + e.passeios, gas = km => e.carros.map(x => km / x[1] * e.litro), soma = l => l.reduce((a, b) => a + b, 0);
-  const gIda = gas(ida), gTudo = gas(tudo), pedCarro = soma(e.pracas.map(x => x[2])), pedagio = pedCarro * e.carros.length;
-  const vao = e.carros.map(x => x[3].length || x[2]), gasCada = gTudo.map((v, i) => v / vao[i]), pedCada = vao.map(q => pedCarro / q); // cada carro divide só entre quem vai nele
-  const dia = k.modos.map((_, m) => soma(k.refeicoes.map(r => r[m + 1]))), bocas = n + c.criancas * k.crianca;
-  const hotel = e.hotel.quartos * e.hotel.diaria * e.hotel.noites / n, prato = e.prato.dia * e.prato.dias * bocas / n, lazer = soma(PASSEIOS.filter(x => x[4]).map(x => x[2] * x[3]));
-  const grupoDia = dia.map(x => x * bocas), grupo = grupoDia.map(x => x * k.dias), comida = grupo.map(x => x / n);
-  const r = { n, total: total / 100, pago: pago / 100, falta: falta / 100, cota: cota / 100, deQuemPagou: deQuemPagou / 100, recebe: cota * (n - 1 - ja) / 100, ida, tudo, gIda, gTudo, pedagio, dia, grupoDia, grupo, comida, gAte: gas(e.ate), gMar: gas(e.mar), gLa: gas(e.passeios), gasIda: soma(gIda), vao, gasCada, pedCada, pedCarro, hotel, prato, lazer, lazerPessoa: lazer / n };
-  r.porAdulto = vao.map((_, i) => comida.map(x => r.cota + gasCada[i] + pedCada[i] + r.hotel + r.prato + r.lazerPessoa + x)); // [carro][modo de comer]
-  return r;
-}
 // Cada <b data-o="nome"> da página recebe o valor daqui, e muda na hora quando alguém troca um número.
 function valores() {
   const r = calcula(), o = {
@@ -73,7 +55,7 @@ const PAGINAS = (() => {
     contas: {
       foto: 'pag-contas', sobre: 'Casa Jeribucaçu, 7 a 11 de fevereiro', titulo: 'As contas', prox: 'estrada',
       corpo: () => faixa([[b('total'), 'total da casa'], [cor('entra', b('pago')), `já pago por ${CONTAS.quemPagou}`], [cor('sai', b('falta')), 'falta pagar na chegada'], [b('cota'), 'para cada adulto']])
-        + parte('Quem paga o quê', `<p class="grande">${CONTAS.quemPagou} pagou tudo até aqui. Cada um manda a sua parte para ${CONTAS.quemPagou}, e é desse dinheiro que saem os R$ 701 da chegada.</p>${quem()}<p class="miudo"><span class="entra">Verde</span>: pago ou a receber. <span class="sai">Vermelho</span>: saída ou quem ainda falta.</p>`)
+        + parte('Quem paga o quê', `<p class="grande">${CONTAS.quemPagou} pagou tudo até aqui. Cada um manda a sua parte para ${CONTAS.quemPagou}, e é desse dinheiro que saem os R$ 701 da chegada.</p>${quem()}<p class="miudo"><span class="entra">Verde</span>: pago ou a receber. <span class="sai">Vermelho</span>: saída ou quem ainda falta. Aqui entra só a casa. Com os gastos da viagem já descontados, vejam <a href="gastos.html">Os gastos</a>.</p>`)
         + parte('O dinheiro da casa', `<div class="tira paga" role="img" aria-label="80% da casa já está pago"><i style="--w:${(calcula().pago / calcula().total * 100).toFixed(1)}%"></i></div>
           <table class="extrato"><tbody>${CONTAS.pago.map(([d, t, v]) => `<tr><td>${d}</td><th>${t}</th><td class="entra">Pago por ${CONTAS.quemPagou}</td><td class="sai">${menos(dinheiro(v))}</td></tr>`).join('')}<tr><td>${CONTAS.falta[0]}</td><th>${CONTAS.falta[1]}</th><td class="sai">Falta pagar</td><td class="sai">${menos(dinheiro(CONTAS.falta[2]))}</td></tr></tbody></table>`)
         + parte('Os recibos', `<div class="recibos">${CONTAS.recibos.map(([f, w, h, t, v, d, m]) => `<figure style="--p:${(w / h).toFixed(3)}"><button type="button" data-recibo aria-expanded="false" aria-label="Ampliar o recibo: ${t}"><img src="midia/${f}.png" width="${w}" height="${h}" alt="Recibo de ${dinheiro(v)}, ${t}, com os dados pessoais cobertos"></button>

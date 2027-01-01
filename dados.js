@@ -119,6 +119,13 @@ const CONTAS = {
   acertaram: [],
 };
 
+// ---- OS GASTOS DA VIAGEM. Endereço do programa da planilha da família (planilha-gastos.gs). Vazio, a aba fica desligada. ----
+const GASTOS = {
+  endereco: '',
+  // o último vale para tudo que não se encaixa. Os dois da gasolina terminam com o nome do carro, igual em ESTRADA.carros
+  tipos: ['Mercado', 'Comida fora', 'Gasolina do Ford Ka', 'Gasolina da Duster', 'Pedágio', 'Passeio', 'Outra coisa'],
+};
+
 // ---- A ESTRADA E A GASOLINA. Distâncias do mapa aberto (OSRM), em km. ----
 const ESTRADA = {
   litro: 6.63,                                            // ANP de 13 a 19/12/2026: Goiânia 6,58 e Jequié 6,54; mais 0,07 do imposto que voltou em 1º de janeiro

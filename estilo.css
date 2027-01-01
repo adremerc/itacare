@@ -493,3 +493,9 @@ h1, h2, h3 { font-weight: 400; }
 #folha .estado p { max-width: 36em; }
 #folha .estado .elos { padding-top: 6px; }
 @media (max-width: 760px) { #folha .estado li { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+
+/* o caminho para a página dos gastos */
+.painel .anotar { padding-top: 26px; font-size: 17px; }
+.painel .anotar a, #folha .miudo a { color: var(--tinta); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.painel .anotar .seta { margin-left: 6px; }
+@media (max-width: 760px) { .topo .rola span { text-shadow: none; transform: none; } } /* no celular a linha é mais alta e a cópia da letra apareceria embaixo */
