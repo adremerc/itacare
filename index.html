@@ -163,6 +163,14 @@
 <script src="capa3d.js?v=04119115"></script>
 <script src="lupa.js?v=a8b66d0e"></script>
 <script src="site.js?v=e3dc78ab"></script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+<script>
+  // guarda o site para abrir sem sinal e troca sozinho quando sai versão nova, menos se alguém estiver anotando um gasto
+  if ('serviceWorker' in navigator) {
+    const sw = navigator.serviceWorker; let tinha = !!sw.controller;
+    const anotando = () => [...document.querySelectorAll('#gastos form input')].some(i => (i.type === 'text' || i.type === 'file') && i.value) || document.querySelector('#comprovante[open]');
+    sw.addEventListener('controllerchange', () => { if (tinha && !anotando()) location.reload(); tinha = true; });
+    addEventListener('load', () => sw.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {}));
+  }
+</script>
 </body>
 </html>

@@ -54,6 +54,14 @@
 <script src="dados.js?v=707f65e3"></script>
 <script src="contas.js?v=eb7c6c92"></script>
 <script src="gastos.js?v=bf480381"></script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+<script>
+  // guarda o site para abrir sem sinal e troca sozinho quando sai versão nova, menos se alguém estiver anotando um gasto
+  if ('serviceWorker' in navigator) {
+    const sw = navigator.serviceWorker; let tinha = !!sw.controller;
+    const anotando = () => [...document.querySelectorAll('#gastos form input')].some(i => (i.type === 'text' || i.type === 'file') && i.value) || document.querySelector('#comprovante[open]');
+    sw.addEventListener('controllerchange', () => { if (tinha && !anotando()) location.reload(); tinha = true; });
+    addEventListener('load', () => sw.register('sw.js', { updateViaCache: 'none' }).then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {}));
+  }
+</script>
 </body>
 </html>
