@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600&family=Libre+Caslon+Display&display=swap">
 <link rel="stylesheet" href="estilo.css?v=68021a53">
-<link rel="stylesheet" href="gastos.css?v=310a442c">
+<link rel="stylesheet" href="gastos.css?v=57b0c467">
 </head>
 <body>
 <header class="topo">
@@ -36,7 +36,7 @@
 
   <div class="dupla">
     <section id="anotar"><h2>Anotar</h2><div data-form></div><p class="aviso" role="status" data-aviso></p></section>
-    <section id="acerto"><h2>Quem manda para quem</h2><div data-envios></div><p class="miudo">Já conta a casa e desconta o que cada um pagou.<span data-mandou hidden> Quando o dinheiro for, toquem em “Já mandou” e a linha some.</span></p></section>
+    <section id="acerto"><h2>Quem manda para quem</h2><div data-envios></div><p class="miudo">Já conta a casa e desconta o que cada um pagou. Quando o dinheiro for, toquem em “Já mandou” e a linha some.</p></section>
   </div>
 
   <section id="gasolina"><h2>A gasolina de cada carro</h2><div><div class="carros" data-carros></div><p class="miudo" data-sobre-gasolina></p></div></section>
@@ -45,8 +45,11 @@
   <section id="lista"><h2>Tudo que foi anotado</h2><div data-lista></div></section>
 </main>
 
+<dialog id="comprovante" aria-label="Comprovante"><button type="button" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button><div data-folha></div></dialog>
+<input type="file" accept="image/*,application/pdf" data-depois hidden>
+
 <script src="dados.js?v=2228c6f3"></script>
 <script src="contas.js?v=f0914dfa"></script>
-<script src="gastos.js?v=ef4b01af"></script>
+<script src="gastos.js?v=3dac88f5"></script>
 </body>
 </html>
