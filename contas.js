@@ -32,6 +32,7 @@ function valores() {
 function mostra() {
   const { o, r } = valores(), maior = Math.max(...r.dia, 1);
   for (const x of document.querySelectorAll('[data-o]')) x.textContent = o[x.dataset.o];
+  for (const x of document.querySelectorAll('.saidas td [data-o]')) x.parentNode.classList.toggle('zero', x.textContent === 'R$\u00a00'); // zero não é saída
   for (const x of document.querySelectorAll('[data-v^="vao."]')) if (x !== document.activeElement) { x.value = ESTRADA.carros[x.dataset.v.slice(4)][2]; x.removeAttribute('aria-invalid'); }
   for (const x of document.querySelectorAll('[data-barra]')) x.style.setProperty('--w', r.dia[+x.dataset.barra] / maior * 100 + '%');
 }
@@ -57,9 +58,9 @@ const Pecas = (() => {
   const campo = (v, valor, nome) => `<input data-v="${v}" value="${numero(valor)}" inputmode="decimal" autocomplete="off" aria-label="${nome}">`;
   const cor = (c, x) => `<span class="${c}">${x}</span>`, menos = x => '\u2212\u00a0' + x;
   const faixa = l => `<div class="mare">${l.map(([x, y]) => `<div><b>${x}</b>${y}</div>`).join('')}</div>`;
-  const parte = (t, x) => `<section class="parte"><h3>${t}</h3><div>${x}</div></section>`;
+  const parte = (t, x, n = 'h3') => `<section class="parte"><${n}>${t}</${n}><div>${x}</div></section>`;
   const porCarro = (t, f, nota = '') => `<tr><th>${t}${nota ? `<small>${nota}</small>` : ''}</th>${ESTRADA.carros.map((c, i) => `<td>${f(i, c)}</td>`).join('')}</tr>`, iguais = k => () => b(k);
-  const topo = () => `<thead><tr><th></th>${ESTRADA.carros.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead>`;
+  const topo = () => `<thead><tr><th><span class="so-leitor">Item</span></th>${ESTRADA.carros.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead>`;
   const notas = l => `<div class="notas"><span></span>${l.map(([t, x]) => `<div><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>`;
   return { b, campo, cor, menos, faixa, parte, porCarro, iguais, topo, notas };
 })();

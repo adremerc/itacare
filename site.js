@@ -3,6 +3,10 @@
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, mouse = matchMedia('(hover: hover)').matches;
   const entre = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
   const suave = t => t * t * (3 - 2 * t);
+  const poupa = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType ?? ''); // economia de dados ou sinal muito fraco: sem vídeo
+  /* cada foto grande tem um corte menor para o celular: -q é quadrado, -m é a foto inteira */
+  const MENOR = { q: ['concha', 'resende', 'tiririca', 'ribeira', 'prainha', 'jeribucacu', 'engenhoca', 'havaizinho', 'camboinha', 'itacarezinho', 'centro'], m: ['pag-guia', 'pag-estrada', 'pag-comida', 'tijuipe', 'farol'] };
+  const foto = (f, resto = 'alt=""') => { const t = Object.keys(MENOR).find(k => MENOR[k].includes(f)), img = `<img src="midia/${f}.jpg" ${resto}>`; return t ? `<picture><source media="(max-width: 760px)" srcset="midia/${f}-${t}.jpg">${img}</picture>` : img; };
 
   /* o painel: números vivos, calculados em paginas.js */
   mostra();
@@ -20,7 +24,6 @@
   for (const b of lados) b.addEventListener('click', () => fita.scrollBy({ left: b.dataset.lado * fita.clientWidth * .8, behavior: calmo ? 'auto' : 'smooth' }));
   fita.addEventListener('scroll', pontas, { passive: true }); addEventListener('resize', pontas); pontas();
   $('.tempos', casa).innerHTML = CASA.tempos.map(([n, c, p, km], i) => `<div class="tempo" style="--c:${(c / maior * 100).toFixed(1)}%;--a:${(p / maior * 100).toFixed(1)}%;--espera:${(i * .06).toFixed(2)}s"><span>${n}</span><span>${p ? `${c} + ${p} a pé` : `${c} min`}<small>${numero(km)} km</small></span><i></i></div>`).join('');
-  $('.respostas', casa).innerHTML = CASA.respostas.map(([t, x]) => `<div><h3>${t}</h3><p>${x}</p></div>`).join('');
   new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { $('.tempos', casa).classList.add('on'); o.disconnect(); } }, { threshold: .2 }).observe($('.tempos', casa));
 
   /* onde fica tudo: o mapa e a sequência das praias */
@@ -32,8 +35,8 @@
 
   /* textos que entram palavra por palavra */
   for (const el of $$('[data-palavras]')) {
-    const frase = el.textContent.trim(); el.setAttribute('aria-label', frase); el.setAttribute('role', el.matches('h1') ? 'heading' : 'paragraph');
-    el.innerHTML = frase.split(' ').map((p, i) => `<span class="pal" aria-hidden="true" style="--i:${i}"><i>${p}</i></span>`).join(' ');
+    const frase = el.textContent.trim();
+    el.innerHTML = `<span class="so-leitor">${frase}</span><span aria-hidden="true">${frase.split(' ').map((p, i) => `<span class="pal" style="--i:${i}"><i>${p}</i></span>`).join(' ')}</span>`;
   }
   const olhoTexto = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('entrou'); olhoTexto.unobserve(e.target); } }, { threshold: .15 });
   $$('p[data-palavras]').forEach(p => olhoTexto.observe(p));
@@ -49,13 +52,13 @@
   $('.ida').innerHTML = `<div class="corrente"><div><h3>A ida</h3><p>Dois carros, saindo na quinta, dia 4. <a href="#estrada">Ver a estrada</a></p></div><ol>${ESTRADA.ida.map((x, i, l) => i % 2 ? '' : `<li>${l[i + 1] ? `<small>${l[i + 1]}</small>` : ''}${x}</li>`).join('')}</ol></div>`;
   $('.dias').innerHTML = DIAS.map(d => `
     <button class="dia" data-dia="${d.n}">
-      <span class="foto"><img src="midia/${d.foto}.jpg" alt="" loading="lazy"><video data-src="midia/${d.clipe}.mp4" muted loop playsinline preload="none" tabindex="-1"></video></span>
-      <span class="pe"><h3>${d.sem}, ${d.n}</h3><span class="tags">${d.tags.map(t => `<span>${t}</span>`).join('')}</span></span>
+      <span class="foto">${foto(d.foto, 'alt="" loading="lazy"')}<video data-src="midia/${d.clipe}.mp4" muted loop playsinline preload="none" tabindex="-1"></video></span>
+      <span class="pe"><span class="nome">${d.sem}, ${d.n}</span><span class="vai">Ver o dia${seta}</span></span>
       <small>${d.resumo}</small>
     </button>`).join('');
   const previa = (cartao, sim) => {
     const v = $('video', cartao);
-    if (!sim || calmo) { $('.foto', cartao).classList.remove('toca'); v.pause(); return; }
+    if (!sim || calmo || poupa) { $('.foto', cartao).classList.remove('toca'); v.pause(); return; }
     if (!v.getAttribute('src')) { reserva(v); v.src = v.dataset.src; v.addEventListener('playing', () => $('.foto', cartao).classList.add('toca')); }
     else $('.foto', cartao).classList.add('toca');
     toca(v);
@@ -69,36 +72,43 @@
 
   /* páginas de tela cheia: um dia (#dia-7) ou estrada, comida, guia */
   const folha = $('#folha'), indice = $('#indice'), X = '<svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 2 16 16M18 2 2 18"/></svg>';
-  let empilhou = false, aberta = '', aoRolar = null;
-  const trava = () => document.body.classList.toggle('preso', folha.open || indice.open || $('#cinema').open || $('#lupa').open);
+  const nomeDoSite = document.title;
+  let fundo = 0, aberta = '', aoRolar = null, direto = ''; // fundo: quantas páginas foram abertas uma depois da outra
+  const voltaDe = c => c.startsWith('dia-') ? 'roteiro' : PAGINAS[c].volta ?? 'painel';
+  const trava = () => {
+    const p = document.body.classList.toggle('preso', folha.open || indice.open || $('#cinema').open || $('#lupa').open), v = $('.janela video');
+    if (p) v.pause(); else if (!calmo && v.getAttribute('src')) toca(v);
+  };
   const ehPagina = c => c in PAGINAS || DIAS.some(d => 'dia-' + d.n === c);
   const htmlDia = d => {
     const i = DIAS.indexOf(d), p = DIAS[(i + 1) % DIAS.length];
-    return `<div class="alto"><img src="midia/${d.foto}.jpg" alt=""><video src="midia/${d.clipe}.mp4" muted loop playsinline ${calmo ? '' : 'autoplay'} tabindex="-1" poster="midia/${d.foto}.jpg"></video><h2><span>${d.sem}, ${d.n} de fevereiro</span>${d.titulo}</h2></div>
+    return `<div class="alto">${foto(d.foto)}${calmo || poupa ? '' : `<video src="midia/${d.clipe}.mp4" muted loop playsinline autoplay tabindex="-1"></video>`}<h2><span>${d.sem}, ${d.n} de fevereiro</span>${d.titulo}</h2></div>
       <div class="mare"><div><b>${d.baixa[0]}</b>maré baixa, ${d.baixa[1]} m</div><div><b>${d.cheia[0]}</b>maré cheia, ${d.cheia[1]} m</div><div><b>${d.sol}</b>pôr do sol</div><div><b>${d.carro}</b>de carro no dia</div></div>
       <ol>${d.passos.map(([h, t, x]) => `<li><span>${h}</span><h3>${t}</h3><p>${x}</p></li>`).join('')}</ol>
       <p class="elos doDia">${PRAIAS.filter(p => p.dia === d.n || (d.n === 11 && p.id === 'concha')).map(p => `<a href="#praia-${p.id}">${p.nome}</a>`).join('')}<a href="#mapa">O mapa</a></p>
       <div class="notas"><span></span>${d.notas.map(([t, x]) => `<div><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>
       <button class="prox" data-prox="dia-${p.n}"><span>${p.sem}, ${p.n}</span><small>${i === DIAS.length - 1 ? 'Voltar ao primeiro dia' : 'Próximo dia'}</small></button>`;
   };
-  const htmlPagina = p => `<div class="alto${p.semFoto ? ' baixo' : ''}">${p.semFoto ? '' : `<img src="midia/${p.foto}.jpg" alt="">`}<h2><span>${p.sobre}</span>${p.titulo}</h2></div>${p.corpo()}<button class="prox" data-prox="${p.prox}"><span>${PAGINAS[p.prox].titulo}</span><small>Próxima página</small></button>`;
+  const htmlPagina = p => `<div class="alto${p.semFoto ? ' baixo' : ''}">${p.semFoto ? '' : foto(p.foto)}<h2><span>${p.sobre}</span>${p.titulo}</h2></div>${p.corpo()}<button class="prox" data-prox="${p.prox}"><span>${PAGINAS[p.prox].titulo}</span><small>Próxima página</small></button>`;
   function abre(chave, nova) {
     if (!ehPagina(chave)) return;
     const pag = PAGINAS[chave], dia = DIAS.find(d => 'dia-' + d.n === chave);
-    folha.innerHTML = `<button class="x" aria-label="Fechar">${X}</button>` + (pag ? htmlPagina(pag) : htmlDia(dia));
+    folha.innerHTML = `<button class="x" aria-label="Fechar">${X}</button><button class="m" data-indice aria-haspopup="dialog">Menu</button>` + (pag ? htmlPagina(pag) : htmlDia(dia));
     folha.setAttribute('aria-label', pag ? pag.titulo : dia.titulo); aberta = chave; aoRolar = null;
-    if (pag) mostra(); else reserva($('video', folha));
+    const v = $('.alto video', folha); if (pag) mostra(); else if (v) reserva(v);
     if (!folha.open) folha.showModal(); folha.focus({ preventScroll: true });
     folha.scrollTop = 0; trava(); if (pag?.liga) { aoRolar = pag.liga(folha) ?? null; aoRolar?.(); }
-    try { if (nova) { history[empilhou ? 'replaceState' : 'pushState'](null, '', '#' + chave); empilhou = true; } } catch { /* sem histórico */ }
+    try { if (nova) history.pushState({ fundo: ++fundo }, '', '#' + chave); } catch { /* sem histórico */ }
+    document.title = `${pag ? pag.titulo : `${dia.sem}, ${dia.n}: ${dia.titulo}`} | ${nomeDoSite}`;
   }
-  const fechaDia = () => { if (folha.open) folha.close(); folha.innerHTML = ''; aoRolar = null; trava(); };
-  const sai = () => { if (empilhou) { empilhou = false; history.back(); } else { try { history.replaceState(null, '', aberta.startsWith('dia-') ? '#roteiro' : aberta === 'guia' ? '#casa' : '#' + (PAGINAS[aberta].volta ?? 'painel')); } catch { /* */ } } fechaDia(); };
-  folha.addEventListener('scroll', () => { const x = $('.x', folha), alto = $('.alto', folha); if (x) x.classList.toggle('escuro', folha.scrollTop > alto.offsetHeight - 40); aoRolar?.(); }, { passive: true });
+  const fechaDia = () => { if (folha.open) folha.close(); folha.innerHTML = ''; aoRolar = null; document.title = nomeDoSite; trava(); };
+  const assenta = () => { if (direto) { document.getElementById(direto)?.scrollIntoView(); direto = ''; } }; // quem chegou por um link direto sai na seção certa
+  const sai = () => { const n = fundo, c = aberta; fundo = 0; fechaDia(); if (n) history.go(-n); else { try { history.replaceState(null, '', '#' + voltaDe(c)); } catch { /* */ } } assenta(); };
+  folha.addEventListener('scroll', () => { const x = $('.x', folha), t = $('.alto h2', folha); if (x) x.classList.toggle('escuro', t.getBoundingClientRect().top < 62); aoRolar?.(); }, { passive: true });
   addEventListener('resize', () => aoRolar?.());
   folha.addEventListener('cancel', e => { e.preventDefault(); sai(); });
-  folha.addEventListener('click', e => { const p = e.target.closest('[data-prox]'); if (p) abre(p.dataset.prox, true); else if (e.target.closest('.x')) sai(); });
-  const rota = () => { const c = location.hash.slice(1); if (c === 'contas') { location.replace('gastos.html'); return; } if (ehPagina(c)) abre(c); else if (folha.open) { empilhou = false; fechaDia(); } };
+  folha.addEventListener('click', e => { if (e.target.closest('[data-indice]')) { indice.showModal(); trava(); return; } const p = e.target.closest('[data-prox]'); if (p) abre(p.dataset.prox, true); else if (e.target.closest('.x')) sai(); });
+  const rota = () => { const c = location.hash.slice(1); if (c === 'contas') { location.replace('gastos.html'); return; } fundo = history.state?.fundo ?? 0; if (ehPagina(c)) abre(c); else if (folha.open) { fechaDia(); requestAnimationFrame(assenta); } };
   addEventListener('popstate', rota);
 
   /* menu do celular */
@@ -112,24 +122,21 @@
     const chave = a.getAttribute('href').slice(1), alvo = document.getElementById(chave); fechaMenu();
     if (ehPagina(chave)) { e.preventDefault(); abre(chave, true); return; }
     if (!alvo) return;
-    e.preventDefault(); alvo.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth' });
+    e.preventDefault(); const veio = folha.open; if (veio) { fundo = 0; fechaDia(); }
+    try { history.replaceState(null, '', '#' + chave); } catch { /* */ }
+    alvo.scrollIntoView({ behavior: calmo || veio ? 'auto' : 'smooth' });
+    const t = alvo.querySelector('h1, h2') ?? alvo; t.tabIndex = -1; t.focus({ preventScroll: true }); // o teclado e o leitor de tela vão junto
   });
 
   /* filme */
   const cinema = $('#cinema'), filme = $('video', cinema); reserva(filme);
-  const fechaFilme = () => { filme.pause(); if (cinema.open) cinema.close(); trava(); toca($('.janela video')); };
+  const fechaFilme = () => { filme.pause(); if (cinema.open) cinema.close(); trava(); };
   for (const b of $$('[data-filme]')) b.addEventListener('click', () => {
     if (!filme.getAttribute('src')) filme.src = Math.max(screen.width, screen.height) * (devicePixelRatio || 1) < 1900 || !mouse ? 'midia/filme-720.mp4' : 'midia/filme.mp4';
-    $('.janela video').pause(); cinema.showModal(); trava(); filme.currentTime = 0; toca(filme);
+    cinema.showModal(); trava(); filme.currentTime = 0; toca(filme);
   });
   $('.x', cinema).addEventListener('click', fechaFilme);
   cinema.addEventListener('cancel', e => { e.preventDefault(); fechaFilme(); });
-
-  /* nomes que se revezam */
-  const nomes = MAR.map(p => p.curto), gira = $('.gira'); let gi = 0;
-  gira.innerHTML = nomes.map(n => `<span>${n}</span>`).join('');
-  const troca = () => { $$('span', gira).forEach((s, i) => { const k = i === gi ? 0 : i === (gi + nomes.length - 1) % nomes.length ? -1 : 1; s.style.transform = `translateY(${k * 100}%)`; s.style.opacity = k ? 0 : 1; }); gi = (gi + 1) % nomes.length; };
-  troca(); if (!calmo) setInterval(troca, 1900);
 
   /* as praias (08): as fotos vêm do fundo e passam pela câmera */
   const mais = $('.mais'), palco = $('div', mais), conta = $('sup span', mais);
@@ -137,8 +144,8 @@
 
   /* praias em tela cheia */
   const sec = $('.praias'), telaP = $('.tela', sec), N = MAR.length;
-  sec.style.height = `calc(${N * 85}vh + 15vh)`;
-  telaP.insertAdjacentHTML('afterbegin', MAR.map(p => `<figure><img src="midia/${p.foto}.jpg" alt="${p.nome}" loading="lazy"></figure>`).join(''));
+  sec.style.height = `calc(${N * (largoTela() ? 85 : 55)}vh + 15vh)`;
+  telaP.insertAdjacentHTML('afterbegin', MAR.map(p => `<figure>${foto(p.foto, `alt="${p.nome}" loading="lazy"`)}</figure>`).join(''));
   telaP.insertAdjacentHTML('beforeend', MAR.map(p => `<div class="fala"><p>${p.fala}</p><div><h3>${p.nome}<span>${p.como}</span></h3><a href="#praia-${p.id}">Tudo sobre a praia${seta}</a></div></div>`).join(''));
   $('.lista', sec).innerHTML = MAR.map((p, i) => `<button data-i="${i}">${p.curto}</button>`).join('');
   const figs = $$('figure', sec), falas = $$('.fala', sec), botoes = $$('.lista button', sec);
@@ -152,6 +159,7 @@
     const w0 = entre(W * .165, 132, 330), h0 = w0 * .74, p = entre(y / (H * .98));
     jan.style.marginTop = -(h0 + b) + 'px'; cx.style.width = mix(w0, W - 2 * b, p) + 'px'; cx.style.height = mix(h0, H - 2 * b, p) + 'px'; cx.classList.toggle('grande', p > .55);
     topo.classList.toggle('claro', escuros.some(s => { const c = s.getBoundingClientRect(); return c.top < 34 && c.bottom > 34; }));
+    const n = $('.noite').getBoundingClientRect(); topo.classList.toggle('noturno', n.top < 34 && n.bottom > 34);
     const m = mais.getBoundingClientRect();
     if (m.top < H && m.bottom > 0) {
       const q = entre((H * .75 - m.top) / (m.height - H * .25)); conta.textContent = String(Math.min(N, Math.round(q * N * 1.5))).padStart(2, '0');
@@ -163,14 +171,15 @@
     const r = sec.getBoundingClientRect();
     if (r.top < H && r.bottom > 0) {
       const f = entre(-r.top / (r.height - H)) * (N - 1);
-      figs.forEach((g, i) => { const k = i ? suave(entre((f - i + .55) / .5)) : 1; g.style.clipPath = `inset(${(1 - k) * 100}% 0 0 0)`; g.firstChild.style.transform = calmo ? 'none' : `translateY(${(1 - k) * 14}%) scale(${1.12 - .1 * entre(f - i + .5)})`; g.style.visibility = k > 0 && (i === N - 1 || f - i < 1.1) ? 'visible' : 'hidden'; });
+      figs.forEach((g, i) => { const k = i ? suave(entre((f - i + .55) / .5)) : 1; g.style.clipPath = `inset(${(1 - k) * 100}% 0 0 0)`; g.querySelector('img').style.transform = calmo ? 'none' : `translateY(${(1 - k) * 14}%) scale(${1.12 - .1 * entre(f - i + .5)})`; g.style.visibility = k > 0 && (i === N - 1 || f - i < 1.1) ? 'visible' : 'hidden'; });
       const at = entre(Math.floor(f + .3), 0, N - 1);
       if (at !== ativa) { ativa = at; falas.forEach((x, i) => { x.classList.toggle('on', i === at); x.inert = i !== at; }); botoes.forEach((x, i) => x.classList.toggle('on', i === at)); $('.conta', sec).textContent = `${String(at + 1).padStart(2, '0')}/${String(N).padStart(2, '0')}`; }
     }
   };
   const pede = () => { if (!pedido) pedido = requestAnimationFrame(rola); };
   addEventListener('scroll', pede, { passive: true }); addEventListener('resize', pede); rola();
-  const vj = $('.janela video'); reserva(vj); if (calmo) vj.pause(); else toca(vj);
+  const vj = $('.janela video'); reserva(vj); // o vídeo da janelinha só vem depois do resto, e mais leve no celular
+  if (!calmo && !poupa) { const poe = () => { vj.src = largoTela() ? 'midia/janela.mp4' : 'midia/janela-p.mp4'; if (!document.body.classList.contains('preso')) toca(vj); }; if (document.readyState === 'complete') poe(); else addEventListener('load', poe); }
 
   /* relógios de maré, 24 horas, meia-noite no alto */
   const hora = s => { const [h, m] = s.split(':').map(Number); return h + m / 60; };
@@ -190,7 +199,7 @@
   const agora = () => {
     const f = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bahia', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(p => [p.type, p.value]));
     const falta = Math.round((Date.UTC(2027, 1, 7) - Date.UTC(+f.year, f.month - 1, +f.day)) / 864e5), hm = `${f.hour}:${f.minute}`;
-    const frase = falta > 1 ? `Faltam ${falta} dias<br>para a viagem` : falta === 1 ? 'É amanhã' : falta > -5 ? `Dia ${1 - falta} de 5` : 'Já deu saudade';
+    const saida = falta - 3, frase = saida > 1 ? `Faltam ${saida} dias<br>para a saída` : saida === 1 ? 'A saída é amanhã,<br>às 17h' : saida === 0 ? 'A saída é hoje,<br>às 17h' : falta === 2 ? 'Dia de estrada' : falta === 1 ? 'Descanso em Jequié' : falta > -5 ? `Dia ${1 - falta} de 5` : 'Já deu saudade';
     $('#agora').innerHTML = `<h3>Agora em Itacaré</h3><p>${frase}</p>${mostrador(hora(hm), `Agora são ${hm}`)}`;
   };
   agora(); setInterval(agora, 20000);
@@ -199,18 +208,24 @@
   const abertura = $('#abre'), capa = $('.capa h1');
   const comeca = () => { abertura.remove(); capa.classList.add('entrou'); };
   let viu = false; try { viu = sessionStorage.getItem('itacare-abriu'); sessionStorage.setItem('itacare-abriu', '1'); } catch { /* */ }
-  if (calmo || viu || location.hash) comeca();
+  if (calmo || viu || location.hash || poupa || performance.now() > 2500) comeca();
   else (async () => {
     const pilha = $('.pilha', abertura), cheia = $('.cheia', abertura), fotos = ['capa', 'tiririca', 'engenhoca', 'porsol', 'concha', 'farol', 'vila'];
     const seguro = setTimeout(comeca, 6000);
     pilha.innerHTML = fotos.map((f, i) => `<img src="midia/${f}-p.jpg" alt="" style="transform:translateZ(${-i * 9}px)">`).join('');
     const espera = Promise.all([...$$('img', pilha), $('img', cheia)].map(i => i.decode().catch(() => {})));
-    await Promise.race([espera, new Promise(r => setTimeout(r, 2200))]);
+    const chegou = await Promise.race([espera.then(() => true), new Promise(r => setTimeout(r, 1500))]);
+    if (!chegou) { clearTimeout(seguro); comeca(); return; } // sinal fraco: direto para a página
     await pilha.animate([{ transform: 'rotateX(-12deg) rotateY(-78deg) rotateZ(-10deg) scale(.55)', opacity: 0 }, { opacity: 1, offset: .12 }, { transform: 'rotateX(0) rotateY(360deg) rotateZ(0) scale(1)', opacity: 1 }], { duration: 1750, easing: 'cubic-bezier(.45,0,.15,1)', fill: 'forwards' }).finished;
     const w = pilha.offsetWidth, h = pilha.offsetHeight; cheia.style.visibility = 'visible'; pilha.style.visibility = 'hidden';
     await cheia.animate([{ width: w + 'px', height: h + 'px' }, { width: innerWidth + 'px', height: innerHeight + 'px' }], { duration: 1050, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'forwards' }).finished;
     clearTimeout(seguro); if (abertura.isConnected) comeca();
   })();
 
-  if (location.hash === '#contas' || ehPagina(location.hash.slice(1))) rota(); else if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  const inicio = location.hash.slice(1);
+  if (inicio === 'contas') rota();
+  else if (ehPagina(inicio)) {
+    if (history.state?.fundo) { fundo = history.state.fundo; abre(inicio); } // recarregou a página
+    else { direto = voltaDe(inicio); try { history.replaceState(null, '', '#' + direto); } catch { /* */ } abre(inicio, true); }
+  } else if (inicio) document.getElementById(inicio)?.scrollIntoView();
 }

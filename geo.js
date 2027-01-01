@@ -21,7 +21,7 @@ function criaMapa(caixa, { nomes, tempo = false, grupos = false, clica = true, d
     const k = W / cam.w, x0 = cam.x - cam.w / 2, y0 = cam.y - H / k / 2, na = ([x, y]) => [(x - x0) * k, (y - y0) * k];
     chao.setAttribute('viewBox', `${x0.toFixed(2)} ${y0.toFixed(2)} ${cam.w.toFixed(2)} ${(H / k).toFixed(2)}`); chao.style.setProperty('--u', (1 / k).toFixed(5)); chao.style.setProperty('--rua', Math.min(1, Math.max(0, (k - 1.3) / 1.5)).toFixed(2));
     const vis = []; let d = '';
-    tags.forEach((t, i) => { const [x, y] = na(t.p), fora = x < 4 || x > W - 4 || y < 4 || y > H - 4 || (k < 2.2 && miudos.has(t.id)), c = pts.children[i]; t.x = x; t.y = y; t.fora = fora; t.el.style.visibility = c.style.visibility = fora ? 'hidden' : 'visible'; c.setAttribute('cx', x); c.setAttribute('cy', y); if (!fora) vis.push(t); });
+    tags.forEach((t, i) => { const [x, y] = na(t.p), fora = x < 4 || x > W - 4 || y < 4 || y > H - 4 || (miudos.has(t.id) && (k < 2.2 || (['mercado', 'posto'].includes(t.id) && !em[0].ver.includes(t.id)))) || (!t.terra && x > W - t.w - 32), c = pts.children[i]; t.x = x; t.y = y; t.fora = fora; t.el.style.visibility = c.style.visibility = fora ? 'hidden' : 'visible'; c.setAttribute('cx', x); c.setAttribute('cy', y); if (!fora) vis.push(t); });
     const mar = vis.filter(t => !t.terra).sort((a, b) => a.y - b.y);
     if (mar.length) {
       const col = Math.min(Math.max(...mar.map(t => t.x)) + Math.min(64, W * .09), W - Math.max(...mar.map(t => t.w)) - 8), passoY = mar[0].h + (W > 760 ? 4 : 1);
@@ -29,13 +29,13 @@ function criaMapa(caixa, { nomes, tempo = false, grupos = false, clica = true, d
       for (let n = 0; n < 60; n++) for (let i = 1; i < mar.length; i++) { const f = passoY - (mar[i].ly - mar[i - 1].ly); if (f > 0) { mar[i].ly += f / 2; mar[i - 1].ly -= f / 2; } }
       const topo = passoY / 2 + 8; if (mar[0].ly < topo) { mar[0].ly = topo; for (let i = 1; i < mar.length; i++) mar[i].ly = Math.max(mar[i].ly, mar[i - 1].ly + passoY); }
       const pe = H - passoY / 2 - 8, u = mar.length - 1; if (mar[u].ly > pe) { mar[u].ly = pe; for (let i = u - 1; i >= 0; i--) mar[i].ly = Math.min(mar[i].ly, mar[i + 1].ly - passoY); }
-      for (const t of mar) { t.el.style.transform = `translate(${col.toFixed(1)}px,${(t.ly - t.h / 2).toFixed(1)}px)`; d += `M${t.x.toFixed(1)} ${t.y.toFixed(1)}L${(col - 16).toFixed(1)} ${t.ly.toFixed(1)}H${(col - 7).toFixed(1)}`; }
+      for (const t of mar) { if (t.x > col - 7 && !em[0].ver.includes(t.id)) { t.el.style.visibility = pts.children[tags.indexOf(t)].style.visibility = 'hidden'; continue; } t.el.style.transform = `translate(${col.toFixed(1)}px,${(t.ly - t.h / 2).toFixed(1)}px)`; d += `M${t.x.toFixed(1)} ${t.y.toFixed(1)}L${(col - 16).toFixed(1)} ${t.ly.toFixed(1)}H${(col - 7).toFixed(1)}`; }
       const larg = Math.max(...mar.map(t => t.w)); chaves.forEach((c, i) => {
         const g = mar.filter(t => VIZINHAS.filter(v => v.l.length > 1)[i].l.includes(t.id)), cabe = g.length > 1 && col + larg + 230 < W; c.style.visibility = cabe ? 'visible' : 'hidden'; if (!cabe) return;
         const a = g[0].ly, b = g[g.length - 1].ly, x = col + larg + 18; d += `M${x - 7} ${a}H${x}V${b}H${x - 7}`; c.style.transform = `translate(${x + 14}px,${(a + b) / 2 - c.h / 2}px)`;
       });
     }
-    for (const t of vis.filter(t => t.terra)) { const dir = t.x - t.w - 16 < 4; t.el.style.transform = `translate(${(dir ? t.x + 14 : t.x - t.w - 14).toFixed(1)}px,${(t.y - t.h / 2).toFixed(1)}px)`; }
+    for (const t of vis.filter(t => t.terra)) { const dir = t.x - t.w - 16 < 4 || (t.id === 'casa' && em[0].rota); t.el.style.transform = `translate(${(dir ? t.x + 14 : t.x - t.w - 14).toFixed(1)}px,${(t.y - t.h / 2).toFixed(1)}px)`; }
     fios.setAttribute('viewBox', `0 0 ${W} ${H}`); fio.setAttribute('d', d);
   };
   const limita = c => { const W = caixa.clientWidth, H = caixa.clientHeight, w = Math.min(c.w, T.w, T.h * W / H), h = w * H / W; return { w, x: Math.min(T.w - w / 2, Math.max(w / 2, c.x)), y: Math.min(T.h - h / 2, Math.max(h / 2, c.y)) }; };

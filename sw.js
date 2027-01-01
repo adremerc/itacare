@@ -1,0 +1,12 @@
+const C = 'itacare-38c202b2e7', BASE = ['./', 'gastos.html', 'capa3d.js?v=85ee0b9d', 'contas.js?v=eb7c6c92', 'dados.js?v=ed7b5066', 'estilo.css?v=fa100c34', 'gastos.css?v=dff7d055', 'gastos.js?v=bf480381', 'geo.js?v=4d8ef0ea', 'itacare.js?v=67c76050', 'lupa.js?v=1545727e', 'mapa.js?v=79867891', 'paginas.js?v=17070510', 'praias.js?v=7253a318', 'site.js?v=95c0dcd7', 'fontes/inter-tight.woff2', 'fontes/libre-caslon-display.woff2', 'midia/relevo.jpg', 'midia/camboinha-p.jpg', 'midia/capa-p.jpg', 'midia/casa-alta-p.jpg', 'midia/casa-banheiro-p.jpg', 'midia/casa-cafe-p.jpg', 'midia/casa-cozinha-p.jpg', 'midia/casa-fachada-p.jpg', 'midia/casa-noite-p.jpg', 'midia/casa-p.jpg', 'midia/casa-quarto-p.jpg', 'midia/casa-quarto2-p.jpg', 'midia/casa-rede-p.jpg', 'midia/casa-sala-p.jpg', 'midia/centro-p.jpg', 'midia/concha-p.jpg', 'midia/engenhoca-p.jpg', 'midia/farol-p.jpg', 'midia/havaizinho-p.jpg', 'midia/itacarezinho-p.jpg', 'midia/jeribucacu-p.jpg', 'midia/pag-comida-p.jpg', 'midia/pag-contas-p.jpg', 'midia/pag-estrada-p.jpg', 'midia/pag-guia-p.jpg', 'midia/placa-p.jpg', 'midia/porsol-p.jpg', 'midia/prainha-p.jpg', 'midia/resende-p.jpg', 'midia/ribeira-p.jpg', 'midia/tijuipe-p.jpg', 'midia/tiririca-p.jpg', 'midia/vila-p.jpg'];
+self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k.startsWith('itacare-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+const guarda = (r, k) => { if (r.status === 200) { const copia = r.clone(); caches.open(C).then(c => c.put(k, copia)); } return r; };
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('.mp4')) return; // a planilha e os vídeos não passam por aqui
+  if (r.mode === 'navigate' && /(\/|\.html)$/.test(u.pathname)) { // páginas: a rede primeiro, por até 3 segundos
+    const k = u.pathname.endsWith('gastos.html') ? 'gastos.html' : './', rede = fetch(r).then(x => guarda(x, k));
+    e.respondWith(Promise.race([rede, new Promise((_, x) => setTimeout(x, 3000))]).catch(() => caches.match(k).then(c => c ?? rede))); return;
+  }
+  e.respondWith(caches.match(r).then(c => c ?? fetch(r).then(x => guarda(x, r)).catch(() => caches.match(u.pathname.replace(/(-[qm])?\.jpg$/, '-p.jpg')).then(p => p ?? Response.error()))));
+});

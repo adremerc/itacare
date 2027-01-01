@@ -6,36 +6,41 @@ const PAGINAS = (() => {
 
   return {
     estrada: {
-      foto: 'pag-estrada', sobre: '4 a 7 de fevereiro', titulo: 'A estrada', prox: 'comida',
+      foto: 'pag-estrada', sobre: '4 a 7 de fevereiro', titulo: 'A estrada', prox: 'levar', volta: 'roteiro',
       corpo: () => faixa([[numero(ESTRADA.ate) + ' km', 'de Goiânia a Jequié, direto'], ['17h de quinta', 'saída de Goiânia, no dia 4'], ['7h de domingo', `saída de Jequié, para ${ESTRADA.mar} km`], [b('gc0'), `de gasolina por adulto no Ka. Na Duster, ${b('gc1')}`]])
+        + `<div class="rota"><p class="elos"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Jequi%C3%A9%2C+BA&waypoints=Santa+Maria+da+Vit%C3%B3ria%2C+BA%7CBom+Jesus+da+Lapa%2C+BA%7CVit%C3%B3ria+da+Conquista%2C+BA&travelmode=driving">Rota até Jequié, no Google Maps</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Itacar%C3%A9%2C+BA&waypoints=Ilh%C3%A9us%2C+BA&travelmode=driving">De Jequié a Itacaré, por Ilhéus</a></p><p class="miudo">A rota parte de onde o celular estiver. Abram a segunda já em Jequié.</p></div>`
         + `<section class="historia"><div class="quadro"><div class="mapa"></div></div><ol>${ESTRADA.passos.map(([d, h, c, t, x]) => `<li data-cidade="${c}"><span>${d ? `<b>${d}</b>` : ''}${h}</span><h3>${t}</h3><p>${x}</p></li>`).join('')}</ol></section>`
-        + parte('Como estão as estradas', `<p class="grande">O ponto mais delicado é a BR-349. Foram dois acidentes graves em dezembro, e não achei a confirmação de que a pista reabriu depois do dia 27.</p><ol class="estado">${ESTRADA.situacao.map(([t, r, s, x, f, u]) => `<li><span>${t}<small>${r}</small></span><div><h3>${s}</h3><p>${x}</p><p class="elos"><a href="${u}" target="_blank" rel="noopener">${f}</a></p></div></li>`).join('')}</ol>`)
+        + parte('Como estão as estradas', `<p class="grande">O trecho que pede mais cuidado é a BR-349, na Bahia. Foram dois acidentes graves em dezembro. Confirmem com a PRF, no 191, se a pista está livre.</p><ol class="estado">${ESTRADA.situacao.map(([t, r, s, x, f, u]) => `<li><span>${t}<small>${r}</small></span><div><h3>${s}</h3><p>${x}</p><p class="elos"><a href="${u}" target="_blank" rel="noopener">${f}</a></p></div></li>`).join('')}</ol>`)
         + parte('A gasolina', `<p class="grande">De Goiânia até a casa, os dois carros gastam ${b('gasIda')}: são ${b('gasAte')} até Jequié e ${b('gasMar')} de Jequié a Itacaré. Cada carro divide a sua parte só entre os adultos que vão nele.</p>
           <table class="soma gas">${topo()}<tbody>${porCarro('Adultos no carro', (i, c) => c[3].length ? c[3].join(', ') : campo('vao.' + i, c[2], 'Adultos no ' + c[0]))}${porCarro('Km por litro', (i, c) => campo('kml.' + i, c[1], 'Quilômetros por litro, ' + c[0]))}
           ${porCarro('Goiânia a Jequié', i => b('ga' + i), numero(ESTRADA.ate) + ' km')}${porCarro('Jequié a Itacaré', i => b('gm' + i), ESTRADA.mar + ' km')}${porCarro('Rodando em Itacaré', i => b('gl' + i), 'Os quatro dias')}</tbody>
           <tfoot>${porCarro('O carro', i => b('gt' + i), 'Sem a viagem de volta')}${porCarro('Cada adulto', i => b('gc' + i))}</tfoot></table>
-          <p class="grande depois">Um litro a R$ ${campo('litro', ESTRADA.litro, 'Preço do litro de gasolina')} e ${campo('passeios', ESTRADA.passeios, 'Quilômetros rodados em Itacaré')} km rodados em Itacaré, por carro.</p>
-          <p class="miudo">Troquem os números sublinhados e a conta refaz na hora, só na tela de quem mudou. Cabem cinco em cada carro, contando as crianças, então vão de 3 a 5 adultos em cada um. O litro parte da pesquisa da ANP de 13 a 19 de dezembro, R$ 6,58 em Goiânia e R$ 6,54 em Jequié, mais os R$ 0,07 de imposto que voltaram em 1º de janeiro. O consumo é de estrada, com o carro cheio: confirmem com quem dirige cada um.</p>`)
-        + parte('O pedágio', `<p class="grande">São duas praças em todo o caminho, entre Goiânia e Brasília. Cada carro paga ${b('pedIda')} na ida.</p>
+          <p class="grande depois">Um litro a R$ ${campo('litro', ESTRADA.litro, 'Preço do litro de gasolina')} e ${campo('passeios', ESTRADA.passeios, 'Quilômetros rodados em Itacaré')} km rodados em Itacaré, por carro.</p>
+          <p class="miudo">Troquem os números sublinhados e a conta se refaz na hora, só na tela de quem mudou. Cabem cinco em cada carro, contando as crianças, então vão de 3 a 5 adultos em cada um. O litro parte da pesquisa da ANP de 13 a 19 de dezembro, R$ 6,58 em Goiânia e R$ 6,54 em Jequié, mais os R$ 0,07 de imposto que voltaram em 1º de janeiro. O consumo é de estrada, com o carro cheio: confirmem com quem dirige cada um.</p>`)
+        + parte('O pedágio', `<p class="grande">O caminho tem quatro praças, mas só duas estão cobrando, entre Goiânia e Brasília. Cada carro paga ${b('pedIda')} na ida.</p>
           <table class="soma pracas"><thead><tr><th>Praça</th><th>Hoje</th><th>Por passagem</th></tr></thead><tbody>${ESTRADA.pracas.map(([p, r, v, s]) => `<tr><th>${p}<small>${r}</small></th><td>${s}</td><td>${v ? dinheiro(v) : 'R$\u00a00'}</td></tr>`).join('')}</tbody>
           <tfoot><tr><th>Um carro</th><td></td><td>${b('pedIda')}</td></tr><tr><th>Os dois carros</th><td></td><td>${b('pedTudo')}</td></tr>${ESTRADA.carros.map((c, i) => `<tr><th>Cada adulto, ${c[0]}</th><td></td><td>${b('pc' + i)}</td></tr>`).join('')}</tfoot></table>
-          <p class="miudo">De Brasília a Vitória da Conquista e de Jequié a Itacaré, o mapa aberto não mostra nenhuma praça. Na BR-116, a cobrança parou em maio de 2025 e deve voltar no segundo semestre de 2027. Se voltasse antes, pelo preço antigo de R$ 6,10 em cada praça, seriam mais R$ 12,20 por carro na ida. Levem dinheiro trocado.</p>`)
+          <p class="miudo">De Brasília a Vitória da Conquista e de Jequié a Itacaré, não há pedágio no mapa. Na BR-116, a cobrança parou em maio de 2025 e deve voltar no segundo semestre de 2027. Se voltasse antes, pelo preço antigo de R$ 6,10 em cada praça, seriam mais R$ 12,20 por carro na ida. Levem dinheiro trocado.</p>`)
         + notas(ESTRADA.notas),
       liga: historia,
     },
     comida: {
-      foto: 'pag-comida', sobre: 'Por adulto, por dia', titulo: 'A comida', prox: 'guia',
+      foto: 'pag-comida', sobre: 'Por adulto, por dia', titulo: 'A comida', prox: 'mapa',
       corpo: () => faixa([[b('dia0'), 'cozinhando em casa'], [b('dia1'), 'só com o almoço fora'], [b('dia2'), 'comendo fora'], [b('economia'), 'de economia para o grupo, cozinhando os quatro dias']])
         + parte('Lado a lado', COMIDA.modos.map((m, i) => `<div class="modo"><span>${m}</span><span>${b('dia' + i)} por dia</span><i data-barra="${i}"></i></div>`).join(''))
         + parte('A conta por refeição', `<table class="soma refeicao"><thead><tr><th>Por adulto, em reais</th><th>Em casa</th><th>Almoço fora</th><th>Tudo fora</th></tr></thead><tbody>${COMIDA.refeicoes.map((r, i) => `<tr><th>${r[0]}</th>${r.slice(1).map((v, m) => `<td>${campo(`refeicao.${i}.${m}`, v, `${r[0]}, ${COMIDA.modos[m].toLowerCase()}`)}</td>`).join('')}</tr>`).join('')}</tbody>
           <tfoot><tr><th>Um adulto, por dia</th>${[0, 1, 2].map(m => `<td>${b('dia' + m)}</td>`).join('')}</tr><tr><th>O grupo, por dia</th>${[0, 1, 2].map(m => `<td>${b('gd' + m)}</td>`).join('')}</tr><tr><th>O grupo, quatro dias</th>${[0, 1, 2].map(m => `<td>${b('gr' + m)}</td>`).join('')}</tr><tr><th>Cada adulto, na viagem</th>${[0, 1, 2].map(m => `<td>${b('co' + m)}</td>`).join('')}</tr></tfoot></table>
-          <p class="miudo">São estimativas. Troquem qualquer preço sublinhado e a conta refaz na hora, só na tela de quem mudou. Quatro dias vão do jantar de domingo ao almoço de quinta.</p>`)
+          <p class="miudo">São estimativas. Troquem qualquer preço sublinhado e a conta se refaz na hora, só na tela de quem mudou. Quatro dias vão do jantar de domingo ao almoço de quinta.</p>`)
         + notas(COMIDA.notas),
     },
     guia: {
-      foto: 'pag-guia', sobre: 'Marambaia, Itacaré', titulo: 'Guia da casa', prox: 'estrada',
+      foto: 'pag-guia', sobre: 'Marambaia, Itacaré', titulo: 'Guia da casa', prox: 'comida', volta: 'casa',
       corpo: () => faixa(CASA.numeros) + `<ol>${CASA.guia.map(([a, t, x]) => `<li><span>${a}</span><h3>${t}</h3><p>${x}</p></li>`).join('')}</ol>`
         + notas([...CASA.perguntar]),
+    },
+    levar: {
+      foto: 'porsol', sobre: 'Para conferir ao fazer a mala', titulo: 'O que levar', prox: 'guia', volta: 'antes',
+      corpo: () => `<ol>${LEVAR.map(([a, t, x]) => `<li><span>${a}</span><h3>${t}</h3><p>${x}</p></li>`).join('')}</ol><div class="folga"></div>`,
     },
     mapa: {
       foto: 'relevo', sobre: 'Da casa até cada praia', titulo: 'O mapa', prox: 'comparar', volta: 'onde', semFoto: true,
@@ -43,9 +48,9 @@ const PAGINAS = (() => {
       liga: percurso,
     },
     comparar: {
-      foto: 'vila', sobre: 'Onze lugares, lado a lado', titulo: 'Qual praia escolher', prox: 'praia-concha', volta: 'praias',
+      foto: 'farol', sobre: 'Onze lugares, lado a lado', titulo: 'Qual praia escolher', prox: 'praia-concha', volta: 'praias',
       corpo: () => `<ol class="escolha">${ESCOLHA.map(([t, x, l]) => `<li><h3>${t}</h3><p>${x}</p><p class="elos">${l.map(elo).join('')}</p></li>`).join('')}</ol>`
-        + parte('Lado a lado', `<table class="lados"><thead><tr><th>Praia</th><th>Da casa</th><th>Mar</th><th>Criança pequena</th><th>Comida</th><th>Custo</th></tr></thead><tbody>${Object.entries(COMPARA).map(([id, l]) => { const p = PRAIAS.find(x => x.id === id); return `<tr><th><a href="#praia-${id}">${p.curto}</a></th><td data-t="Da casa">${p.carro} min${p.pe ? ` + ${p.pe} a pé` : ''}</td>${['Mar', 'Criança', 'Comida', 'Custo'].map((t, i) => `<td data-t="${t}">${l[i]}</td>`).join('')}</tr>`; }).join('')}</tbody></table><p class="miudo">Custo é além da gasolina. Nas praias não se paga para entrar. Preços de estacionamento são de relatos e podem subir no Carnaval.</p>`),
+        + parte('Lado a lado', `<table class="lados"><thead><tr><th>Praia</th><th>Da casa</th><th>Mar</th><th>Criança pequena</th><th>Comida</th><th>Custo</th></tr></thead><tbody>${Object.entries(COMPARA).map(([id, l]) => { const p = PRAIAS.find(x => x.id === id); return `<tr><th><a href="#praia-${id}">${p.curto}</a></th><td data-t="Da casa">${p.carro} min${p.pe ? ` + ${p.pe} a pé` : ''}</td>${['Mar', 'Criança', 'Comida', 'Custo'].map((t, i) => `<td data-t="${t}">${l[i]}</td>`).join('')}</tr>`; }).join('')}</tbody></table><p class="miudo">O custo não inclui a gasolina. Nas praias não se paga para entrar. Preços de estacionamento são aproximados e podem subir no Carnaval.</p>`),
     },
     ...Object.fromEntries(PRAIAS.map((p, i) => ['praia-' + p.id, {
       foto: p.foto, sobre: `Da casa, ${p.carro} minutos de carro${p.pe ? ` e ${p.pe} a pé` : ''}`, titulo: p.nome, prox: i < PRAIAS.length - 1 ? 'praia-' + PRAIAS[i + 1].id : 'comparar', volta: p.rio ? 'onde' : 'praias',

@@ -50,7 +50,7 @@
       mede(); addEventListener('resize', mede);
       addEventListener('pointermove', e => { if (e.pointerType === 'mouse') alvo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; });
       const quadro = ms => {
-        if (!visivel || document.hidden) { ligado = false; return; }
+        if (!visivel || document.hidden || gl.isContextLost() || document.body.classList.contains('preso')) { ligado = false; return; }
         const t = ms / 1000;
         cam[0] += (alvo[0] + Math.sin(t * .22) * .35 - cam[0]) * .045; cam[1] += (alvo[1] * .6 + Math.sin(t * .17) * .12 - cam[1]) * .045;
         gl.uniform2f(u.cam, cam[0] * .06 * forca, cam[1] * .045 * forca); gl.uniform1f(u.t, t); gl.uniform1f(u.zoom, zoom());
@@ -58,7 +58,8 @@
       };
       const liga = () => { if (!ligado) { ligado = true; requestAnimationFrame(quadro); } };
       new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) liga(); }).observe(palco); document.addEventListener('visibilitychange', liga);
-      tela.addEventListener('webglcontextlost', () => { visivel = false; tela.classList.remove('vivo'); });
+      new MutationObserver(() => { if (!document.body.classList.contains('preso')) liga(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); // descansa com uma página aberta por cima
+      tela.addEventListener('webglcontextlost', () => { visivel = false; tela.classList.remove('vivo'); tela.style.display = 'none'; });
     } catch (e) { console.warn('Foto parada:', nome, e); }
   };
 
