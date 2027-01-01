@@ -1,74 +1,10 @@
 // Contas, estrada, comida, guia da casa, mapa e praias. Os números vêm de dados.js e as contas de contas.js; aqui só se desenha.
 
-// Cada <b data-o="nome"> da página recebe o valor daqui, e muda na hora quando alguém troca um número.
-function valores() {
-  const r = calcula(), o = {
-    total: dinheiro(r.total), pago: dinheiro(r.pago), falta: dinheiro(r.falta), cota: dinheiro(r.cota), ida: numero(r.ida), gasIda: redondo(r.gasIda), gasAte: redondo(r.gasIda - r.gMar[0] - r.gMar[1]), gasMar: redondo(r.gMar[0] + r.gMar[1]),
-    pedIda: dinheiro(r.pedCarro), pedTudo: dinheiro(r.pedagio), hotel: redondo(r.hotel), prato: redondo(r.prato), lazer: redondo(r.lazer), lazerPessoa: redondo(r.lazerPessoa), economia: redondo(r.grupo[2] - r.grupo[0]),
-    passeios: numero(ESTRADA.passeios),
-  };
-  ESTRADA.carros.forEach((c, i) => { o['ga' + i] = redondo(r.gAte[i]); o['gm' + i] = redondo(r.gMar[i]); o['gl' + i] = redondo(r.gLa[i]); o['gt' + i] = redondo(r.gTudo[i]); o['li' + i] = Math.round(r.tudo / c[1]) + ' litros'; o['gc' + i] = redondo(r.gasCada[i]); o['pc' + i] = dinheiro(r.pedCada[i]); });
-  COMIDA.modos.forEach((_, m) => { o['dia' + m] = redondo(r.dia[m]); o['gd' + m] = redondo(r.grupoDia[m]); o['gr' + m] = redondo(r.grupo[m]); o['co' + m] = redondo(r.comida[m]); r.porAdulto.forEach((l, i) => { o[`pa${i}${m}`] = redondo(l[m]); o[`perto${i}${m}`] = redondo(Math.round(l[m] / 10) * 10); }); });
-  return { o, r };
-}
-function mostra() {
-  const { o, r } = valores(), maior = Math.max(...r.dia, 1);
-  for (const x of document.querySelectorAll('[data-o]')) x.textContent = o[x.dataset.o];
-  for (const x of document.querySelectorAll('[data-v^="vao."]')) if (x !== document.activeElement) { x.value = ESTRADA.carros[x.dataset.v.slice(4)][2]; x.removeAttribute('aria-invalid'); }
-  for (const x of document.querySelectorAll('[data-barra]')) x.style.setProperty('--w', r.dia[+x.dataset.barra] / maior * 100 + '%');
-}
-document.addEventListener('input', ev => {
-  const c = ev.target.closest('[data-v]'); if (!c) return;
-  const v = parseFloat(c.value.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')), [q, i, m] = c.dataset.v.split('.');
-  const n = CONTAS.gente.length, ok = Number.isFinite(v) && (q === 'vao' ? Number.isInteger(v) && v <= 5 && n - v <= 5 : q === 'litro' || q === 'kml' ? v > 0 : v >= 0); // cabem cinco em cada carro
-  c.setAttribute('aria-invalid', !ok); if (!ok) return;
-  if (q === 'litro') ESTRADA.litro = v; else if (q === 'passeios') ESTRADA.passeios = v; else if (q === 'kml') ESTRADA.carros[i][1] = v; else if (q === 'vao') { ESTRADA.carros[i][2] = v; ESTRADA.carros[1 - i][2] = n - v; } else if (q === 'hotel' || q === 'prato') ESTRADA[q][i] = v; else COMIDA.refeicoes[i][+m + 1] = v;
-  mostra();
-});
-
-document.addEventListener('change', ev => { const c = ev.target.closest('[data-passeio]'); if (c) { PASSEIOS[c.dataset.passeio][4] = c.checked; mostra(); } });
-
-document.addEventListener('click', ev => {
-  const c = ev.target.closest('[data-recibo]'); if (!c) return;
-  const abre = c.getAttribute('aria-expanded') !== 'true'; c.setAttribute('aria-expanded', abre); c.parentNode.classList.toggle('aberto', abre); c.scrollLeft = 0;
-});
-
 const PAGINAS = (() => {
-  const b = (k, tag = 'span') => `<${tag} data-o="${k}"></${tag}>`;
-  const campo = (v, valor, nome) => `<input data-v="${v}" value="${numero(valor)}" inputmode="decimal" autocomplete="off" aria-label="${nome}">`;
-  const cor = (c, x) => `<span class="${c}">${x}</span>`, menos = x => '\u2212\u00a0' + x;
-  const faixa = l => `<div class="mare">${l.map(([x, y]) => `<div><b>${x}</b>${y}</div>`).join('')}</div>`;
-  const parte = (t, x) => `<section class="parte"><h3>${t}</h3><div>${x}</div></section>`;
+  const { b, campo, cor, faixa, parte, porCarro, iguais, topo, notas } = Pecas;
   const elo = id => `<a href="#praia-${id}">${PRAIAS.find(p => p.id === id).nome}</a>`, fora = (t, x, y) => `<a href="${noGoogle(x, y)}" target="_blank" rel="noopener">${t}</a>`;
-  const porCarro = (t, f, nota = '') => `<tr><th>${t}${nota ? `<small>${nota}</small>` : ''}</th>${ESTRADA.carros.map((c, i) => `<td>${f(i, c)}</td>`).join('')}</tr>`, iguais = k => () => b(k);
-  const topo = () => `<thead><tr><th></th>${ESTRADA.carros.map(c => `<th>${c[0]}</th>`).join('')}</tr></thead>`;
-  const notas = l => `<div class="notas"><span></span>${l.map(([t, x]) => `<div><h3>${t}</h3><p>${x}</p></div>`).join('')}</div>`;
-
-  const quem = () => {
-    const r = calcula(), c = CONTAS, mandou = x => c.acertaram.includes(x), ordem = [c.quemPagou, ...c.gente.filter(x => x !== c.quemPagou)];
-    return `<table class="gente"><thead><tr><th>Quem</th><th>Parte</th><th>Já pagou</th><th>Agora</th></tr></thead><tbody>${ordem.map(x => x === c.quemPagou
-      ? `<tr><th class="entra">${x}</th><td>${dinheiro(r.deQuemPagou)}</td><td class="entra">${dinheiro(r.pago)}</td><td>${r.recebe ? `<span class="entra">Recebe ${dinheiro(r.recebe)}</span> e ` : ''}<span class="sai">entrega ${dinheiro(r.falta)} à Val</span></td></tr>`
-      : `<tr><th class="${mandou(x) ? 'entra' : 'sai'}">${x}</th><td>${dinheiro(r.cota)}</td><td class="${mandou(x) ? 'entra' : 'sai'}">${mandou(x) ? dinheiro(r.cota) : 'Nada ainda'}</td><td class="${mandou(x) ? 'entra' : 'sai'}">${mandou(x) ? 'Pago, tudo certo' : `Falta mandar ${dinheiro(r.cota)} para ${c.quemPagou}`}</td></tr>`).join('')}</tbody></table>`;
-  };
 
   return {
-    contas: {
-      foto: 'pag-contas', sobre: 'Casa Jeribucaçu, 7 a 11 de fevereiro', titulo: 'As contas', prox: 'estrada',
-      corpo: () => faixa([[b('total'), 'total da casa'], [cor('entra', b('pago')), `já pago por ${CONTAS.quemPagou}`], [cor('sai', b('falta')), 'falta pagar na chegada'], [b('cota'), 'para cada adulto']])
-        + parte('Quem paga o quê', `<p class="grande">${CONTAS.quemPagou} pagou tudo até aqui. Cada um manda a sua parte para ${CONTAS.quemPagou}, e é desse dinheiro que saem os R$ 701 da chegada.</p>${quem()}<p class="miudo"><span class="entra">Verde</span>: pago ou a receber. <span class="sai">Vermelho</span>: saída ou quem ainda falta. Aqui entra só a casa. Com os gastos da viagem já descontados, vejam <a href="gastos.html">Os gastos</a>.</p>`)
-        + parte('O dinheiro da casa', `<div class="tira paga" role="img" aria-label="80% da casa já está pago"><i style="--w:${(calcula().pago / calcula().total * 100).toFixed(1)}%"></i></div>
-          <table class="extrato"><tbody>${CONTAS.pago.map(([d, t, v]) => `<tr><td>${d}</td><th>${t}</th><td class="entra">Pago por ${CONTAS.quemPagou}</td><td class="sai">${menos(dinheiro(v))}</td></tr>`).join('')}<tr><td>${CONTAS.falta[0]}</td><th>${CONTAS.falta[1]}</th><td class="sai">Falta pagar</td><td class="sai">${menos(dinheiro(CONTAS.falta[2]))}</td></tr></tbody></table>`)
-        + parte('Os recibos', `<div class="recibos">${CONTAS.recibos.map(([f, w, h, t, v, d, m]) => `<figure style="--p:${(w / h).toFixed(3)}"><button type="button" data-recibo aria-expanded="false" aria-label="Ampliar o recibo: ${t}"><img src="midia/${f}.png" width="${w}" height="${h}" alt="Recibo de ${dinheiro(v)}, ${t}, com os dados pessoais cobertos"></button>
-          <figcaption><b>${t}</b><span class="entra">Pago, ${dinheiro(v)}</span><span>${d}</span><span>${m}</span></figcaption></figure>`).join('')}</div>
-          <p class="miudo">Toquem no recibo para ampliar. Sobrenomes, CPF, chave Pix, códigos e número do cartão estão cobertos. <span class="sai">Falta o recibo dos ${dinheiro(CONTAS.falta[2])}</span>, que a Val dá na chegada.</p>`)
-        + parte('Tudo somado, por adulto', `<table class="soma saidas">${topo()}<tbody>${[
-          porCarro('Casa, quatro noites', iguais('cota')), porCarro('Gasolina', i => b('gc' + i), 'A ida e os passeios de carro'), porCarro('Pedágio, só a ida', i => b('pc' + i)), porCarro('Hotel, se dormirem no caminho', iguais('hotel')), porCarro('Comida na estrada', iguais('prato'), ESTRADA.prato.dia ? '' : 'Vai de casa'),
-          porCarro('Passeios marcados abaixo', iguais('lazerPessoa')), porCarro('Comida em Itacaré', iguais('co0'), `Cozinhando. Comendo fora, ${b('co2')}`)].join('')}</tbody>
-          <tfoot>${porCarro('Total, cozinhando', i => b(`pa${i}0`))}${porCarro('Total, comendo fora', i => b(`pa${i}2`))}</tfoot></table><p class="miudo">A casa e o pedágio são valores conferidos. O resto é estimativa. Não entram a viagem de volta, as duas noites e a comida em Jequié, a noite de Carnaval e as compras de cada um.</p>`)
-        + parte('Hotel e comida na estrada', `<p class="grande">${campo('hotel.quartos', ESTRADA.hotel.quartos, 'Quartos de hotel')} quartos a R$ ${campo('hotel.diaria', ESTRADA.hotel.diaria, 'Diária do quarto')}. Noites de hotel: ${campo('hotel.noites', ESTRADA.hotel.noites, 'Noites de hotel')}. Mais R$ ${campo('prato.dia', ESTRADA.prato.dia, 'Comida por adulto, por dia de estrada')} de comida por adulto, em ${campo('prato.dias', ESTRADA.prato.dias, 'Dias de estrada')} dias de estrada.</p><p class="miudo">As noites estão em zero porque a ida é direta até Jequié. Se dormirem no caminho, ponham 1. Se em Jequié também for hotel, somem 2. A diária é a média do Kayak em Santa Maria da Vitória, de R$ 266 em dia de semana. A comida da estrada vai de casa, por isso está em zero. Para dividir a compra do mercado, ponham o valor ali; cada criança entra como meia porção. Troquem os números sublinhados e a conta refaz na hora, só na tela de quem mudou.</p>`)
-        + parte('Os passeios', `<div class="marcas">${PASSEIOS.map(([t, d, v, q, s], i) => `<label><input type="checkbox" data-passeio="${i}"${s ? ' checked' : ''}><span>${t}<small>${d}</small></span><b>${redondo(v * q)}</b></label>`).join('')}</div><p class="soma-passeio"><span>Marcados, para o grupo</span>${b('lazer')}</p><p class="miudo">Marquem o que quiserem fazer e o total refaz. Nas praias não se paga para entrar. O barco de quinta se combina direto com o barqueiro, e não achei preço publicado.</p>`)
-        + notas([['As crianças', 'A casa foi dividida só entre os oito adultos.'], ['A gasolina', 'Quem abastecer guarda as notas. No fim, cada carro soma as suas e divide entre os adultos que foram nele.'], ['Os comprovantes', 'Os dois já pagos estão nesta página. Peçam à Val o recibo dos R$ 701.']]),
-    },
     estrada: {
       foto: 'pag-estrada', sobre: '4 a 7 de fevereiro', titulo: 'A estrada', prox: 'comida',
       corpo: () => faixa([[numero(ESTRADA.ate) + ' km', 'de Goiânia a Jequié, direto'], ['17h de quinta', 'saída de Goiânia, no dia 4'], ['7h de domingo', `saída de Jequié, para ${ESTRADA.mar} km`], [b('gc0'), `de gasolina por adulto no Ka. Na Duster, ${b('gc1')}`]])
@@ -97,7 +33,7 @@ const PAGINAS = (() => {
         + notas(COMIDA.notas),
     },
     guia: {
-      foto: 'pag-guia', sobre: 'Marambaia, Itacaré', titulo: 'Guia da casa', prox: 'contas',
+      foto: 'pag-guia', sobre: 'Marambaia, Itacaré', titulo: 'Guia da casa', prox: 'estrada',
       corpo: () => faixa(CASA.numeros) + `<ol>${CASA.guia.map(([a, t, x]) => `<li><span>${a}</span><h3>${t}</h3><p>${x}</p></li>`).join('')}</ol>`
         + notas([...CASA.perguntar]),
     },

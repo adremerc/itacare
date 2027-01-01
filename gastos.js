@@ -1,4 +1,4 @@
-// A página dos gastos. Quem abre o site anota o que pagou, a lista fica na planilha da família e o acerto se refaz sozinho.
+// A página dos gastos, com as contas da casa e os recibos. Quem abre o site anota o que pagou, a lista fica na planilha da família e o acerto se refaz sozinho.
 // Não pede senha nem código (escolha da família). Sem internet, o gasto espera no celular e vai depois.
 const Gastos = (() => {
   const CHAVE = 'itacare-gastos', gente = CONTAS.gente, todos = gente.length, carros = ESTRADA.carros, OUTRA = GASTOS.tipos.at(-1);
@@ -17,14 +17,14 @@ const Gastos = (() => {
     gente.filter(x => entre.includes(x)).forEach((x, i) => { r[x] = base + (i < sobra ? 1 : 0); }); return r;
   }
   function acerto(lista) {
-    const pagou = Object.fromEntries(gente.map(x => [x, 0])), parte = { ...pagou }, saldo = { ...pagou }, casa = calcula(), dona = CONTAS.quemPagou;
+    const pagou = Object.fromEntries(gente.map(x => [x, 0])), parte = { ...pagou }, saldo = { ...pagou }, enviou = { ...pagou }, recebeu = { ...pagou }, casa = calcula(), dona = CONTAS.quemPagou;
     for (const x of gente) saldo[x] -= Math.round((x === dona ? casa.deQuemPagou : casa.cota) * 100);
     saldo[dona] += Math.round(casa.total * 100); // a casa toda entra como paga por quem reservou, já com o que se entrega na chegada
-    for (const x of CONTAS.acertaram) if (x !== dona) { const c = Math.round(casa.cota * 100); saldo[x] += c; saldo[dona] -= c; }
+    for (const x of CONTAS.acertaram) if (x !== dona) { const c = Math.round(casa.cota * 100); saldo[x] += c; saldo[dona] -= c; enviou[x] += c; recebeu[dona] += c; }
     let grupo = 0;
     for (const g of lista) {
       const r = reparte(g.valor, g.entre); saldo[g.quem] += g.valor;
-      for (const x in r) { saldo[x] -= r[x]; if (g.tipo === 'gasto') parte[x] += r[x]; }
+      for (const x in r) { saldo[x] -= r[x]; if (g.tipo === 'gasto') parte[x] += r[x]; else { enviou[g.quem] += r[x]; recebeu[x] += r[x]; } }
       if (g.tipo === 'gasto') { pagou[g.quem] += g.valor; grupo += g.valor; }
     }
     // quem deve mais manda para quem tem mais a receber, até zerar: no máximo sete envios entre oito pessoas
@@ -34,7 +34,7 @@ const Gastos = (() => {
       if (!de || !para) break;
       const v = Math.min(-s[de], s[para]); envios.push({ de, para, valor: v }); s[de] += v; s[para] -= v;
     }
-    return { pagou, parte, saldo, grupo, envios };
+    return { pagou, parte, saldo, enviou, recebeu, grupo, envios };
   }
   const centavos = t => { const s = t.trim().replace(/^r\$\s*/i, ''); return /^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+([.,]\d{1,2})?$/.test(s) ? Math.round(parseFloat(s.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) * 100) : 0; };
   const classe = g => GASTOS.tipos.find(t => g.que === t || g.que.startsWith(t + ':')) ?? OUTRA;
@@ -104,6 +104,7 @@ const Gastos = (() => {
   }
 
   /* ---- a página ---- */
+  const { b, campo, cor, menos, parte, porCarro, iguais, topo, notas } = Pecas, secao = (id, t, x) => parte(t, x).replace('<section ', `<section id="${id}" `);
   const $ = s => document.querySelector('#gastos ' + s), poe = (s, h) => { const x = $(s); if (x && x.innerHTML !== h) x.innerHTML = h; };
   const nomes = (nome, marcado, pede) => `<select name="${nome}" required><option value="">${pede}</option>${gente.map(x => `<option${x === marcado ? ' selected' : ''}>${x}</option>`).join('')}</select>`;
   const quando = g => { const d = new Date(g.quando); return isNaN(d) ? '' : d.toLocaleDateString('pt-BR', { timeZone: 'America/Bahia', day: 'numeric', month: 'long' }); };
@@ -118,6 +119,24 @@ const Gastos = (() => {
       <fieldset data-so="gasto"><legend>Dividir entre</legend><button type="button" class="liga" data-todos>Desmarcar todos</button><div class="nomes">${gente.map(x => `<label><input type="checkbox" name="entre" value="${x}" checked><span>${x}</span></label>`).join('')}</div><p class="cada" data-cada></p></fieldset>
       <div class="anexo"><label>Comprovante, se tiverem<input type="file" name="foto" accept="image/*,application/pdf"><span data-anexo>Escolher foto ou PDF</span></label><button type="button" class="liga" data-tira hidden>Tirar</button><p class="miudo">Quem tem o link do site consegue ver. Cubram CPF e chave Pix antes.</p></div>
       <button class="botao">Anotar</button></form>`;
+
+  const pagina = () => `<div class="mare" data-topo></div>`
+    + secao('anotar', 'Anotar um gasto', `${formulario()}<p class="aviso" role="status" data-aviso></p>`)
+    + secao('acerto', 'Quem paga o quê', `<p class="grande" data-frase></p><table class="acertos"><thead><tr><th>Quem</th><th>Parte na casa</th><th>Parte nos gastos</th><th>Já pagou</th><th>Agora</th></tr></thead><tbody data-pessoas></tbody></table><p class="miudo"><span class="entra">Verde</span>: pago ou a receber. <span class="sai">Vermelho</span>: saída ou quem ainda falta. Quando o dinheiro for, toquem em “Já mandou” e a conta se refaz.</p>`)
+    + secao('lista', 'Tudo que foi anotado', `<div data-lista></div><ul class="barras" data-destino></ul>`)
+    + secao('gasolina', 'A gasolina de cada carro', `<div class="carros" data-carros></div><p class="miudo" data-sobre-gasolina></p>`)
+    + parte('O dinheiro da casa', `<div class="tira paga" role="img" aria-label="80% da casa já está pago"><i style="--w:${(calcula().pago / calcula().total * 100).toFixed(1)}%"></i></div>
+      <table class="extrato"><tbody>${CONTAS.pago.map(([d, t, v]) => `<tr><td>${d}</td><th>${t}</th><td class="entra">Pago por ${CONTAS.quemPagou}</td><td class="sai">${menos(dinheiro(v))}</td></tr>`).join('')}<tr><td>${CONTAS.falta[0]}</td><th>${CONTAS.falta[1]}</th><td class="sai">Falta pagar</td><td class="sai">${menos(dinheiro(CONTAS.falta[2]))}</td></tr></tbody></table>`)
+    + parte('Os recibos', `<div class="recibos">${CONTAS.recibos.map(([f, w, h, t, v, d, m]) => `<figure style="--p:${(w / h).toFixed(3)}"><button type="button" data-recibo aria-expanded="false" aria-label="Ampliar o recibo: ${t}"><img src="midia/${f}.png" width="${w}" height="${h}" alt="Recibo de ${dinheiro(v)}, ${t}, com os dados pessoais cobertos"></button>
+      <figcaption><b>${t}</b><span class="entra">Pago, ${dinheiro(v)}</span><span>${d}</span><span>${m}</span></figcaption></figure>`).join('')}</div>
+      <p class="miudo">Toquem no recibo para ampliar. Sobrenomes, CPF, chave Pix, códigos e número do cartão estão cobertos. <span class="sai">Falta o recibo dos ${dinheiro(CONTAS.falta[2])}</span>, que a Val dá na chegada.</p>`)
+    + parte('A previsão, por adulto', `<table class="soma saidas">${topo()}<tbody>${[
+      porCarro('Casa, quatro noites', iguais('cota')), porCarro('Gasolina', i => b('gc' + i), 'A ida e os passeios de carro'), porCarro('Pedágio, só a ida', i => b('pc' + i)), porCarro('Hotel, se dormirem no caminho', iguais('hotel')), porCarro('Comida na estrada', iguais('prato'), ESTRADA.prato.dia ? '' : 'Vai de casa'),
+      porCarro('Passeios marcados abaixo', iguais('lazerPessoa')), porCarro('Comida em Itacaré', iguais('co0'), `Cozinhando. Comendo fora, ${b('co2')}`)].join('')}</tbody>
+      <tfoot>${porCarro('Total, cozinhando', i => b(`pa${i}0`))}${porCarro('Total, comendo fora', i => b(`pa${i}2`))}</tfoot></table><p class="miudo">A casa e o pedágio são valores conferidos. O resto é estimativa. Não entram a viagem de volta, as duas noites e a comida em Jequié, a noite de Carnaval e as compras de cada um.</p>`)
+    + parte('Hotel e comida na estrada', `<p class="grande">${campo('hotel.quartos', ESTRADA.hotel.quartos, 'Quartos de hotel')} quartos a R$ ${campo('hotel.diaria', ESTRADA.hotel.diaria, 'Diária do quarto')}. Noites de hotel: ${campo('hotel.noites', ESTRADA.hotel.noites, 'Noites de hotel')}. Mais R$ ${campo('prato.dia', ESTRADA.prato.dia, 'Comida por adulto, por dia de estrada')} de comida por adulto, em ${campo('prato.dias', ESTRADA.prato.dias, 'Dias de estrada')} dias de estrada.</p><p class="miudo">As noites estão em zero porque a ida é direta até Jequié. Se dormirem no caminho, ponham 1. Se em Jequié também for hotel, somem 2. A diária é a média do Kayak em Santa Maria da Vitória, de R$ 266 em dia de semana. A comida da estrada vai de casa, por isso está em zero. Para dividir a compra do mercado, ponham o valor ali; cada criança entra como meia porção. Troquem os números sublinhados e a conta refaz na hora, só na tela de quem mudou.</p>`)
+    + parte('Os passeios', `<div class="marcas">${PASSEIOS.map(([t, d, v, q, s], i) => `<label><input type="checkbox" data-passeio="${i}"${s ? ' checked' : ''}><span>${t}<small>${d}</small></span><b>${redondo(v * q)}</b></label>`).join('')}</div><p class="soma-passeio"><span>Marcados, para o grupo</span>${b('lazer')}</p><p class="miudo">Marquem o que quiserem fazer e o total refaz. Nas praias não se paga para entrar. O barco de quinta se combina direto com o barqueiro, e não achei preço publicado.</p>`)
+    + notas([['As crianças', 'A casa foi dividida só entre os oito adultos.'], ['A gasolina', 'Quem abastecer anota aqui e marca quem vai no carro. Só essas pessoas dividem.'], ['Os comprovantes', 'Os dois já pagos estão nesta página. Peçam à Val o recibo dos R$ 701.']]);
 
   function cada() {
     const f = $('form'); if (!f) return;
@@ -136,17 +155,23 @@ const Gastos = (() => {
     const lista = agora(), a = acerto(lista), c = calcula(), falta = soma(a.envios.map(x => x.valor)), classes = {};
     for (const g of lista) if (g.tipo === 'gasto') { const k = classe(g); classes[k] = (classes[k] ?? 0) + g.valor; }
     poe('[data-aviso]', limpa(aviso));
-    poe('[data-topo]', [['', reais(a.grupo), 'gasto na viagem até agora'], ['', dinheiro(c.total), `a casa, com ${dinheiro(c.pago)} já pagos`], ['', redondo(soma(c.gTudo)), 'gasolina dos dois carros, na previsão'], [falta ? 'sai' : 'entra', reais(falta), falta ? 'falta acertar entre vocês' : 'tudo acertado']].map(([k, x, y]) => `<div><b class="${k}">${x}</b>${y}</div>`).join(''));
-    poe('[data-envios]', a.envios.length ? `<ul class="linhas">${a.envios.map(x => `<li><span>${x.de} manda para ${x.para}</span><b>${reais(x.valor)}</b>${toque(`pago|${x.de}|${x.para}|${x.valor}`, 'Já mandou', 'Confirmar')}</li>`).join('')}</ul>` : '<p class="frase entra">Ninguém deve nada a ninguém.</p>');
+    poe('[data-topo]', [[dinheiro(c.total), 'total da casa'], [cor('entra', dinheiro(c.pago)), `já pago por ${CONTAS.quemPagou}`], [cor('sai', dinheiro(c.falta)), 'falta pagar na chegada'], [reais(a.grupo), 'gasto na viagem até agora']].map(([x, y]) => `<div><b>${x}</b>${y}</div>`).join(''));
+    poe('[data-frase]', !falta ? 'Tudo acertado. Ninguém deve nada a ninguém.' : !lista.length ? `${CONTAS.quemPagou} pagou tudo até aqui. Cada um manda a sua parte para ${CONTAS.quemPagou}, e é desse dinheiro que saem os R$ 701 da chegada.` : `Faltam ${cor('sai', reais(falta))} para fechar. A conta junta a casa e os gastos anotados, e já desconta o que cada um pagou.`);
+    const dona = CONTAS.quemPagou;
+    poe('[data-pessoas]', [dona, ...gente.filter(x => x !== dona)].map(x => {
+      const s = a.saldo[x], ja = a.pagou[x] + a.enviou[x] + (x === dona ? Math.round(c.pago * 100) : 0), cl = s < 0 ? 'sai' : 'entra';
+      const falta = a.envios.filter(y => y.de === x).map(y => `<span class="linha"><span class="sai">Falta mandar ${reais(y.valor)} para ${y.para}</span>${toque(`pago|${y.de}|${y.para}|${y.valor}`, 'Já mandou', 'Confirmar')}</span>`).join('');
+      const agoraDele = (s > 0 ? cor('entra', `Recebe ${reais(s)}`) : s < 0 ? falta : cor('entra', 'Pago, tudo certo')) + (x === dona ? ` e ${cor('sai', `entrega ${dinheiro(c.falta)} à Val`)}` : '') + (a.recebeu[x] ? `<small>Já recebeu ${reais(a.recebeu[x])}</small>` : '');
+      return `<tr><th class="${cl}">${x}</th><td data-t="Casa">${dinheiro(x === dona ? c.deQuemPagou : c.cota)}</td><td data-t="Gastos">${reais(a.parte[x])}</td><td data-t="Já pagou" class="${ja ? 'entra' : 'sai'}">${ja ? reais(ja) : 'Nada ainda'}</td><td>${agoraDele}</td></tr>`;
+    }).join(''));
     poe('[data-carros]', carros.map((x, i) => {
       const pos = classes[posto[i]] ?? 0, prev = c.gTudo[i] * 100, passou = pos - Math.round(prev);
       return `<div><h3>${x[0]}</h3><b>${redondo(c.gTudo[i])}</b><p>O carro inteiro, sem a viagem de volta</p><span class="tira"><i style="--w:${Math.min(100, pos / prev * 100).toFixed(1)}%"></i></span><p>${pos ? `${reais(pos)} já abastecidos${passou > 0 ? `, <span class="sai">${reais(passou)} acima da previsão</span>` : ''}` : 'Nada abastecido ainda'}</p>
         <dl>${[['Goiânia a Jequié', redondo(c.gAte[i])], ['Jequié a Itacaré', redondo(c.gMar[i])], ['Rodando em Itacaré', redondo(c.gLa[i])], ['Litros', Math.round(c.tudo / x[1])], [`Cada adulto, com ${c.vao[i]} no carro`, redondo(c.gasCada[i])]].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`;
     }).join(''));
     poe('[data-sobre-gasolina]', `Previsão com o litro a ${dinheiro(ESTRADA.litro)}. Ela não entra no acerto: só conta o que vocês anotarem quando abastecerem, dividido entre quem vai no carro.`);
-    poe('[data-pessoas]', gente.map(x => { const s = a.saldo[x]; return `<tr><th>${x}</th><td>${reais(a.pagou[x])}</td><td>${reais(a.parte[x])}</td><td class="${s > 0 ? 'entra' : s < 0 ? 'sai' : ''}">${s > 0 ? 'Recebe ' + reais(s) : s < 0 ? 'Manda ' + reais(-s) : 'Está quite'}</td></tr>`; }).join(''));
-    const ordem = Object.entries(classes).sort((x, y) => y[1] - x[1]); $('#destino').hidden = !ordem.length;
-    poe('[data-destino]', ordem.map(([t, v]) => `<li><span>${t}</span><b>${reais(v)}</b><span class="tira"><i style="--w:${(v / ordem[0][1] * 100).toFixed(1)}%"></i></span></li>`).join(''));
+    const ordem = Object.entries(classes).sort((x, y) => y[1] - x[1]);
+    poe('[data-destino]', ordem.length < 2 ? '' : ordem.map(([t, v]) => `<li><span>${t}</span><b>${reais(v)}</b><span class="tira"><i style="--w:${(v / ordem[0][1] * 100).toFixed(1)}%"></i></span></li>`).join(''));
     poe('[data-lista]', lista.length ? `<ul class="linhas">${lista.map(g => `<li><span>${g.tipo === 'pix' ? `${g.quem} mandou para ${g.entre[0]}` : limpa(g.que.startsWith(OUTRA + ': ') ? g.que.slice(OUTRA.length + 2) : g.que || 'Gasto')}<small>${g.espera ? ligada() ? 'Esperando internet' : 'Por enquanto só neste celular' : quando(g)}${g.tipo === 'pix' ? '' : `. ${g.quem} pagou, para ${entre(g.entre)}`}</small>${g.subindo && ligada() ? '<small>Enviando o comprovante</small>' : ''}${g.foto || g.subindo ? `<button type="button" class="liga" data-ver="${limpa(g.id)}">Ver comprovante</button>` : `<button type="button" class="liga" data-por="${limpa(g.id)}">Pôr comprovante</button>`}</span><b>${reais(g.valor)}</b>${toque('apaga|' + limpa(g.id), 'Apagar', 'Confirmar')}</li>`).join('')}</ul>` : `<p class="frase">${ligada() && !e.visto ? 'Abrindo a lista.' : 'Nada ainda. O primeiro gasto aparece aqui para todo mundo.'}</p>`);
   }
 
@@ -190,7 +215,10 @@ const Gastos = (() => {
   addEventListener('online', sincroniza);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sincroniza(); });
 
-  function comeca() { poe('[data-form]', formulario()); cada(); desenha(); sincroniza(); }
+  function comeca() { raiz.innerHTML = pagina(); mostra(); cada(); desenha(); sincroniza(); }
   comeca();
+  document.getElementById(location.hash.slice(1))?.scrollIntoView(); // gastos.html#anotar abre já no formulário
+  const topoDoSite = document.querySelector('.topo'), foto = document.querySelector('#folha .alto'), pintaTopo = () => topoDoSite.classList.toggle('claro', scrollY < foto.offsetHeight - 60);
+  addEventListener('scroll', pintaTopo, { passive: true }); addEventListener('resize', pintaTopo); pintaTopo();
   return { acerto, reparte, centavos, comeca };
 })();

@@ -67,7 +67,7 @@
     c.addEventListener('click', () => abre('dia-' + c.dataset.dia, true));
   }
 
-  /* páginas de tela cheia: um dia (#dia-7) ou contas, estrada, comida, guia */
+  /* páginas de tela cheia: um dia (#dia-7) ou estrada, comida, guia */
   const folha = $('#folha'), indice = $('#indice'), X = '<svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 2 16 16M18 2 2 18"/></svg>';
   let empilhou = false, aberta = '', aoRolar = null;
   const trava = () => document.body.classList.toggle('preso', folha.open || indice.open || $('#cinema').open || $('#lupa').open);
@@ -98,7 +98,7 @@
   addEventListener('resize', () => aoRolar?.());
   folha.addEventListener('cancel', e => { e.preventDefault(); sai(); });
   folha.addEventListener('click', e => { const p = e.target.closest('[data-prox]'); if (p) abre(p.dataset.prox, true); else if (e.target.closest('.x')) sai(); });
-  const rota = () => { const c = location.hash.slice(1); if (ehPagina(c)) abre(c); else if (folha.open) { empilhou = false; fechaDia(); } };
+  const rota = () => { const c = location.hash.slice(1); if (c === 'contas') { location.replace('gastos.html'); return; } if (ehPagina(c)) abre(c); else if (folha.open) { empilhou = false; fechaDia(); } };
   addEventListener('popstate', rota);
 
   /* menu do celular */
@@ -212,5 +212,5 @@
     clearTimeout(seguro); if (abertura.isConnected) comeca();
   })();
 
-  if (ehPagina(location.hash.slice(1))) rota(); else if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  if (location.hash === '#contas' || ehPagina(location.hash.slice(1))) rota(); else if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }

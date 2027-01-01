@@ -121,7 +121,7 @@ const CONTAS = {
 
 // ---- OS GASTOS DA VIAGEM. Endereço do programa da planilha da família (planilha-gastos.gs). Vazio, a aba fica desligada. ----
 const GASTOS = {
-  endereco: '',
+  endereco: 'https://script.google.com/macros/s/AKfycbyBhqzoqIZiKE3bP2kWjpLkP5dRoj8kjrDWuUCb3mAjQi5xVDf3WAxh38lAyf_o0QUL/exec',
   // o último vale para tudo que não se encaixa. Os dois da gasolina terminam com o nome do carro, igual em ESTRADA.carros
   tipos: ['Mercado', 'Comida fora', 'Gasolina do Ford Ka', 'Gasolina da Duster', 'Pedágio', 'Passeio', 'Outra coisa'],
 };

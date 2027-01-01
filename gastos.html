@@ -12,11 +12,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600&family=Libre+Caslon+Display&display=swap">
-<link rel="stylesheet" href="estilo.css?v=68021a53">
-<link rel="stylesheet" href="gastos.css?v=57b0c467">
+<link rel="preload" as="image" href="midia/pag-contas.jpg">
+<link rel="stylesheet" href="estilo.css?v=9b95eab6">
+<link rel="stylesheet" href="gastos.css?v=b00566ba">
 </head>
 <body>
-<header class="topo">
+<header class="topo claro">
   <a href="index.html"><b>itacaré</b></a>
   <nav aria-label="Seções">
     <a class="rola" href="index.html#painel"><span>Painel</span></a>
@@ -30,26 +31,17 @@
   <a class="rola" href="index.html"><span>Ver a viagem</span></a>
 </header>
 
-<main id="gastos">
-  <div class="cima"><h1>Os gastos</h1><p>Quem pagar alguma coisa anota aqui. A conta se refaz na hora, para todo mundo.</p></div>
-  <div class="quatro" data-topo></div>
-
-  <div class="dupla">
-    <section id="anotar"><h2>Anotar</h2><div data-form></div><p class="aviso" role="status" data-aviso></p></section>
-    <section id="acerto"><h2>Quem manda para quem</h2><div data-envios></div><p class="miudo">Já conta a casa e desconta o que cada um pagou. Quando o dinheiro for, toquem em “Já mandou” e a linha some.</p></section>
-  </div>
-
-  <section id="gasolina"><h2>A gasolina de cada carro</h2><div><div class="carros" data-carros></div><p class="miudo" data-sobre-gasolina></p></div></section>
-  <section id="pessoas"><h2>Pessoa por pessoa</h2><div><table><thead><tr><th>Quem</th><th>Pagou na viagem</th><th>Parte nos gastos</th><th>No fim, com a casa</th></tr></thead><tbody data-pessoas></tbody></table></div></section>
-  <section id="destino" hidden><h2>Para onde foi o dinheiro</h2><ul class="barras" data-destino></ul></section>
-  <section id="lista"><h2>Tudo que foi anotado</h2><div data-lista></div></section>
+<main id="folha" class="solta">
+  <div class="alto"><img src="midia/pag-contas.jpg" alt=""><h1><span>Casa Jeribucaçu, 7 a 11 de fevereiro</span>Os gastos</h1></div>
+  <div id="gastos"></div>
+  <a class="prox" href="index.html#estrada"><span>A estrada</span><small>Próxima página</small></a>
 </main>
 
 <dialog id="comprovante" aria-label="Comprovante"><button type="button" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button><div data-folha></div></dialog>
 <input type="file" accept="image/*,application/pdf" data-depois hidden>
 
-<script src="dados.js?v=2228c6f3"></script>
-<script src="contas.js?v=f0914dfa"></script>
-<script src="gastos.js?v=3dac88f5"></script>
+<script src="dados.js?v=18c8eae0"></script>
+<script src="contas.js?v=62135957"></script>
+<script src="gastos.js?v=c83031ad"></script>
 </body>
 </html>
