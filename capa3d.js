@@ -41,9 +41,9 @@
       });
       const u = Object.fromEntries(['enq', 'cam', 't', 'zoom', 'prof', 'meio', 'desvio', 'foto', 'mapa'].map(n => [n, gl.getUniformLocation(pr, n)]));
       gl.uniform1i(u.foto, 0); gl.uniform1i(u.mapa, 1); gl.uniform2f(u.meio, ...meio); gl.uniform1f(u.prof, prof);
-      let alvo = [0, 0], cam = [0, 0], ligado = false, visivel = true;
+      let alvo = [0, 0], cam = [0, 0], ligado = false, visivel = true, folego = 1, antes = 0, lentos = 0, n = 0;
       const mede = () => {
-        const r = Math.min(devicePixelRatio || 1, 1.75), w = tela.clientWidth, h = tela.clientHeight;
+        const w = tela.clientWidth, h = tela.clientHeight, r = Math.min(devicePixelRatio || 1, 3, Math.sqrt(2.6e6 / (w * h || 1))) * folego; // nítido como a tela, até onde o aparelho aguenta
         tela.width = w * r; tela.height = h * r; gl.viewport(0, 0, tela.width, tela.height);
         const prop = w / h / razao, lx = Math.min(1, prop), sobra = (1 - lx / 1.09) / 2; gl.uniform2f(u.enq, lx, Math.min(1, 1 / prop)); gl.uniform2f(u.desvio, Math.max(-sobra, Math.min(sobra, foco - .5)), 0);
       };
@@ -51,7 +51,8 @@
       addEventListener('pointermove', e => { if (e.pointerType === 'mouse') alvo = [e.clientX / innerWidth - .5, e.clientY / innerHeight - .5]; });
       const quadro = ms => {
         if (!visivel || document.hidden || gl.isContextLost() || document.body.classList.contains('preso')) { ligado = false; return; }
-        const t = ms / 1000;
+        const t = ms / 1000, dt = ms - antes; antes = ms;
+        if (dt < 200 && folego > .5) { n++; if (dt > 30) lentos++; if (n === 60) { if (lentos > 30) { folego *= .75; mede(); } n = lentos = 0; } } // aparelho lento: menos pontos, mesmo movimento
         cam[0] += (alvo[0] + Math.sin(t * .22) * .35 - cam[0]) * .045; cam[1] += (alvo[1] * .6 + Math.sin(t * .17) * .12 - cam[1]) * .045;
         gl.uniform2f(u.cam, cam[0] * .06 * forca, cam[1] * .045 * forca); gl.uniform1f(u.t, t); gl.uniform1f(u.zoom, zoom());
         gl.drawArrays(gl.TRIANGLES, 0, 3); tela.classList.add('vivo'); requestAnimationFrame(quadro);
@@ -64,8 +65,9 @@
   };
 
   if (!parado) {
-    vivo(document.querySelector('.capa'), 'capa', { zoom: () => .02 + Math.min(1, scrollY / innerHeight) * .16, meio: [.5, .42] });
+    const emPe = innerWidth < innerHeight;
+    vivo(document.querySelector('.capa'), emPe ? 'capa-alta' : 'capa', { ...(emPe && { razao: 1300 / 2160 }), zoom: () => .02 + Math.min(1, scrollY / innerHeight) * .16, meio: [.5, .42] });
     const chale = document.querySelector('.viva');
-    new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); const alta = innerWidth < innerHeight; vivo(chale, alta ? 'casa-alta' : 'casa', { ...(alta ? { razao: 9 / 16, meio: [.5, .6], foco: .5 } : { meio: [.62, .6], foco: .62 }), zoom: () => { const r = chale.getBoundingClientRect(); return .02 + Math.min(1, Math.max(0, (innerHeight - r.top) / r.height)) * .3; }, forca: .7, prof: .55 }); } }, { rootMargin: '800px 0px' }).observe(chale);
+    new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); const alta = innerWidth < innerHeight; vivo(chale, alta ? 'casa-alta' : 'casa', { ...(alta ? { razao: 9 / 16, meio: [.5, .6], foco: .5 } : { meio: [.45, .6], foco: .5 }), zoom: () => { const r = chale.getBoundingClientRect(); return .02 + Math.min(1, Math.max(0, (innerHeight - r.top) / r.height)) * (alta ? .3 : .16); }, forca: .7, prof: .55 }); } }, { rootMargin: '800px 0px' }).observe(chale);
   }
 }

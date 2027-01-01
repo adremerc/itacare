@@ -21,9 +21,9 @@ function criaLupa(fotos, { nome, aoFechar }) {
   const zoom = (novo, px = 0, py = 0, anima = false) => { novo = entre(novo, 1, MAX); const k = novo / z; x = px - (px - x) * k; y = py - (py - y) * k; z = novo; poe(anima); };
   const foto = n => {
     i = (n + fotos.length) % fotos.length; const [f, l] = fotos[i]; z = 1; x = y = 0;
-    img.src = `midia/${f}.jpg`; img.alt = l; um('p').textContent = `${l}, ${i + 1} de ${fotos.length}`; poe();
+    img.src = `midia/${f}-g.jpg`; img.alt = l; um('p').textContent = `${l}, ${i + 1} de ${fotos.length}`; poe();
     if (!calmo) img.animate([{ opacity: 0 }, { opacity: 1 }], 200);
-    for (const k of [1, fotos.length - 1]) new Image().src = `midia/${fotos[(i + k) % fotos.length][0]}.jpg`;
+    for (const k of [1, fotos.length - 1]) new Image().src = `midia/${fotos[(i + k) % fotos.length][0]}-g.jpg`;
   };
 
   const rel = e => { const r = palco.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2]; };

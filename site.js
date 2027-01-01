@@ -4,9 +4,8 @@
   const entre = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
   const suave = t => t * t * (3 - 2 * t);
   const poupa = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType ?? ''); // economia de dados ou sinal muito fraco: sem vídeo
-  /* cada foto grande tem um corte menor para o celular: -q é quadrado, -m é a foto inteira */
-  const MENOR = { q: ['concha', 'resende', 'tiririca', 'ribeira', 'prainha', 'jeribucacu', 'engenhoca', 'havaizinho', 'camboinha', 'itacarezinho', 'centro'], m: ['pag-guia', 'pag-estrada', 'pag-comida', 'tijuipe', 'farol'] };
-  const foto = (f, resto = 'alt=""') => { const t = Object.keys(MENOR).find(k => MENOR[k].includes(f)), img = `<img src="midia/${f}.jpg" ${resto}>`; return t ? `<picture><source media="(max-width: 760px)" srcset="midia/${f}-${t}.jpg">${img}</picture>` : img; };
+  /* cada foto grande tem um corte em pé para o celular, com o nome terminado em -q; os vídeos, em -a */
+  const foto = (f, resto = 'alt=""') => `<picture><source media="(max-width: 760px)" srcset="midia/${f}-q.jpg"><img src="midia/${f}.jpg" ${resto}></picture>`, clipe = n => `midia/${n}${innerWidth > 760 ? '' : '-a'}.mp4`;
 
   /* o painel: números vivos, calculados em paginas.js */
   mostra();
@@ -56,7 +55,7 @@
   $('.ida').innerHTML = `<div class="corrente"><div><h3>A ida</h3><p>Dois carros, saindo na quinta, dia 4. <a href="#estrada">Ver a estrada</a></p></div><ol>${ESTRADA.ida.map((x, i, l) => i % 2 ? '' : `<li>${l[i + 1] ? `<small>${l[i + 1]}</small>` : ''}${x}</li>`).join('')}</ol></div>`;
   $('.dias').innerHTML = DIAS.map(d => `
     <button class="dia" data-dia="${d.n}">
-      <span class="foto">${foto(d.foto, 'alt="" loading="lazy"')}<video data-src="midia/${d.clipe}.mp4" muted loop playsinline preload="none" tabindex="-1"></video></span>
+      <span class="foto">${foto(d.foto, 'alt="" loading="lazy"')}<video data-src="${clipe(d.clipe)}" muted loop playsinline preload="none" tabindex="-1"></video></span>
       <span class="pe"><span class="nome">${d.sem}, ${d.n}</span><span class="vai">Ver o dia${seta}</span></span>
       <small>${d.resumo}</small>
     </button>`).join('');
@@ -86,7 +85,7 @@
   const ehPagina = c => c in PAGINAS || DIAS.some(d => 'dia-' + d.n === c);
   const htmlDia = d => {
     const i = DIAS.indexOf(d), p = DIAS[(i + 1) % DIAS.length];
-    return `<div class="alto">${foto(d.foto)}${calmo || poupa ? '' : `<video src="midia/${d.clipe}.mp4" muted loop playsinline autoplay tabindex="-1"></video>`}<h2><span>${d.sem}, ${d.n} de fevereiro</span>${d.titulo}</h2></div>
+    return `<div class="alto">${foto(d.foto)}${calmo || poupa ? '' : `<video src="${clipe(d.clipe)}" muted loop playsinline autoplay tabindex="-1"></video>`}<h2><span>${d.sem}, ${d.n} de fevereiro</span>${d.titulo}</h2></div>
       <div class="mare"><div><b>${d.baixa[0]}</b>maré baixa, ${d.baixa[1]} m</div><div><b>${d.cheia[0]}</b>maré cheia, ${d.cheia[1]} m</div><div><b>${d.sol}</b>pôr do sol</div><div><b>${d.carro}</b>de carro no dia</div></div>
       <ol>${d.passos.map(([h, t, x]) => `<li><span>${h}</span><h3>${t}</h3><p>${x}</p></li>`).join('')}</ol>
       <p class="elos doDia">${PRAIAS.filter(p => p.dia === d.n || (d.n === 11 && p.id === 'concha')).map(p => `<a href="#praia-${p.id}">${p.nome}</a>`).join('')}<a href="#mapa">O mapa</a></p>
@@ -172,8 +171,8 @@
   };
   const pede = () => { if (!pedido) pedido = requestAnimationFrame(rola); };
   addEventListener('scroll', pede, { passive: true }); addEventListener('resize', pede); rola();
-  const vj = $('.janela video'); reserva(vj); // o vídeo da janelinha só vem depois do resto, e mais leve no celular
-  if (!calmo && !poupa) { const poe = () => { vj.src = largoTela() ? 'midia/janela.mp4' : 'midia/janela-p.mp4'; if (!document.body.classList.contains('preso')) toca(vj); }; if (document.readyState === 'complete') poe(); else addEventListener('load', poe); }
+  const vj = $('.janela video'); reserva(vj); if (calmo || poupa) vj.poster = `midia/concha${largoTela() ? '' : '-q'}.jpg`; // o vídeo da janelinha só vem depois do resto, e mais leve no celular
+  if (!calmo && !poupa) { const poe = () => { vj.src = clipe('janela'); if (!document.body.classList.contains('preso')) toca(vj); }; if (document.readyState === 'complete') poe(); else addEventListener('load', poe); }
 
   /* relógios de maré, 24 horas, meia-noite no alto */
   const hora = s => { const [h, m] = s.split(':').map(Number); return h + m / 60; };
