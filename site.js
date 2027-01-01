@@ -18,9 +18,13 @@
   $('.trilho', casa).innerHTML = CASA.fotos.map(([f, l, p], i) => `<figure style="--p:${p}"><button type="button" data-foto="${i}" aria-label="Ampliar: ${l}"><img src="midia/${f}.jpg" alt="${l}" loading="lazy"></button><figcaption>${l}</figcaption></figure>`).join('');
   /* as fotos ficam paradas: passa quem quiser, com as setas ou com o dedo */
   const fita = $('.janelao', casa), lados = $$('.setas button', casa); $('.setas span', casa).textContent = `${CASA.fotos.length} fotos. Toquem para ampliar.`;
-  const lupa = criaLupa(CASA.fotos, { nome: 'Fotos do chalé em tela cheia', aoFechar: i => { trava(); fita.scrollLeft += $$('figure', fita)[i].getBoundingClientRect().left - parseFloat(getComputedStyle(fita.firstChild).paddingLeft); } });
+  const quadros = $$('figure', fita), comodos = [...new Set(CASA.fotos.map(f => f[3]))], partes = $('.partes', casa), ate = i => quadros[i].getBoundingClientRect().left - parseFloat(getComputedStyle(fita.firstChild).paddingLeft);
+  partes.innerHTML = comodos.map(c => `<button type="button">${c}</button>`).join('');
+  partes.addEventListener('click', e => { const k = [...partes.children].indexOf(e.target); if (k >= 0) fita.scrollBy({ left: ate(CASA.fotos.findIndex(f => f[3] === comodos[k])), behavior: 'instant' }); });
+  const lupa = criaLupa(CASA.fotos, { nome: 'Fotos do chalé em tela cheia', aoFechar: i => { trava(); fita.scrollBy({ left: ate(i), behavior: 'instant' }); $('button', quadros[i]).focus({ preventScroll: true }); } });
   fita.addEventListener('click', e => { const b = e.target.closest('[data-foto]'); if (b) { lupa.abre(+b.dataset.foto); trava(); } });
-  const pontas = () => { const fim = fita.scrollWidth - fita.clientWidth; lados[0].disabled = fita.scrollLeft < 8; lados[1].disabled = fita.scrollLeft > fim - 8; };
+  const pontas = () => { const fim = fita.scrollWidth - fita.clientWidth; lados[0].disabled = fita.scrollLeft < 8; lados[1].disabled = fita.scrollLeft > fim - 8;
+    let n = quadros.findIndex((q, i) => ate(i) > -q.offsetWidth / 2); if (fita.scrollLeft > fim - 8) n = quadros.length - 1; [...partes.children].forEach((b, k) => b.toggleAttribute('aria-current', comodos[k] === CASA.fotos[n]?.[3])); };
   for (const b of lados) b.addEventListener('click', () => fita.scrollBy({ left: b.dataset.lado * fita.clientWidth * .8, behavior: calmo ? 'auto' : 'smooth' }));
   fita.addEventListener('scroll', pontas, { passive: true }); addEventListener('resize', pontas); pontas();
   $('.tempos', casa).innerHTML = CASA.tempos.map(([n, c, p, km], i) => `<div class="tempo" style="--c:${(c / maior * 100).toFixed(1)}%;--a:${(p / maior * 100).toFixed(1)}%;--espera:${(i * .06).toFixed(2)}s"><span>${n}</span><span>${p ? `${c} + ${p} a pé` : `${c} min`}<small>${numero(km)} km</small></span><i></i></div>`).join('');

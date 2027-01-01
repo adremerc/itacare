@@ -119,6 +119,11 @@ h1, h2, h3 { font-weight: 400; }
 .passeio .janelao::-webkit-scrollbar { display: none; }
 .passeio .janelao:focus-visible { outline: 2px solid var(--tinta); outline-offset: 4px; }
 .passeio .trilho { display: flex; gap: clamp(10px, 1.4vw, 22px); padding: 0 var(--borda); width: max-content; }
+.passeio .partes { display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 2vw, 32px); padding: 0 var(--borda) 18px; }
+.passeio .partes button { min-height: 44px; font-size: 17px; letter-spacing: -.012em; color: var(--cinza); transition: color .25s; }
+.passeio .partes button:hover, .passeio .partes button[aria-current] { color: var(--tinta); }
+.passeio .partes button[aria-current] { text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 1px; }
+.passeio .partes button:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
 .passeio .setas { display: flex; align-items: center; gap: 10px; padding: 14px var(--borda) 0; }
 .passeio .setas span { margin-right: auto; font-size: 16px; color: var(--cinza); }
 .passeio .setas button { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: #ecebe6; color: var(--tinta); transition: background .25s, opacity .25s; }
