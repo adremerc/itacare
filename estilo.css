@@ -39,7 +39,6 @@ h1, h2, h3 { font-weight: 400; }
 .topo:has(:focus-visible) { transform: none; }
 .topo b { font-weight: 600; font-size: 20px; letter-spacing: -.045em; }
 .topo nav { display: flex; gap: 14px; }
-.topo s, .topo u { text-decoration: none; }
 .topo > :last-child { justify-self: end; }
 .rola { display: inline-flex; overflow: hidden; line-height: 1.3; min-height: 28px; align-items: center; }
 .rola span { display: block; transition: transform .5s var(--sai); text-shadow: 0 1.6em 0 currentColor; }
@@ -59,9 +58,7 @@ h1, h2, h3 { font-weight: 400; }
 
 /* a janelinha que cresce */
 .janela { position: relative; z-index: 3; height: 165vh; height: 165svh; margin-bottom: clamp(20px, 3vw, 40px); pointer-events: none; }
-.janela button { position: sticky; top: var(--borda); margin-left: auto; margin-right: var(--borda); display: block; overflow: hidden; border-radius: 3px; background: #0c5a70; color: #fff; pointer-events: auto; will-change: width, height; }
-.janela em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: clamp(20px, 2.1vw, 34px); text-shadow: 0 0 24px rgba(0, 0, 0, .5); opacity: 0; transition: opacity .4s; }
-.janela .grande em { opacity: 1; }
+.janela > div { position: sticky; top: var(--borda); margin-left: auto; margin-right: var(--borda); display: block; overflow: hidden; border-radius: 3px; background: #0c5a70; color: #fff; will-change: width, height; }
 
 /* a viagem */
 .bloco { padding: 0 var(--borda); }
@@ -195,9 +192,7 @@ h1, h2, h3 { font-weight: 400; }
 .creditos p { max-width: 86ch; padding-bottom: 10px; }
 .creditos a { text-decoration: underline; text-underline-offset: 3px; }
 
-/* filme */
-#cinema { position: fixed; inset: 0; z-index: 80; background: #000; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; }
-#cinema video { object-fit: contain; }
+/* botão de fechar */
 .x { position: fixed; top: 10px; right: calc(var(--borda) - 10px); z-index: 5; width: 44px; height: 44px; display: grid; place-items: center; color: #fff; }
 .x svg { width: 20px; height: 20px; }
 .x.escuro { color: var(--tinta); }
@@ -207,7 +202,7 @@ h1, h2, h3 { font-weight: 400; }
 #folha { position: fixed; inset: 0; z-index: 70; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: #fff; color: var(--tinta); overflow-y: auto; overscroll-behavior: contain; }
 #folha:focus { outline: 0; }
 #folha[open] { animation: sobe .85s var(--sai); }
-#folha::backdrop, #cinema::backdrop { background: rgba(0, 0, 0, .45); }
+#folha::backdrop { background: rgba(0, 0, 0, .45); }
 @keyframes sobe { from { transform: translateY(100%); } }
 #folha .alto { position: relative; height: 68vh; height: 68svh; min-height: 380px; color: #fff; overflow: hidden; background: #0c5a70; }
 #folha .alto video { position: absolute; inset: 0; }
@@ -303,6 +298,7 @@ h1, h2, h3 { font-weight: 400; }
   .topo nav { display: none; }
   .topo .menu { display: inline-flex; min-height: 44px; align-items: center; }
   .topo > :last-child { min-height: 44px; }
+  .topo > .menu:last-child { grid-column: 2 / -1; }
   .viagem .texto, .duas { grid-template-columns: minmax(0, 1fr); }
     .dias { grid-template-columns: minmax(0, 1fr); }
   .painel .cartoes, .casa .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -333,7 +329,6 @@ h1, h2, h3 { font-weight: 400; }
   #folha .notas > div:nth-child(even) { grid-column: auto; }
   .avisos .relogios { grid-template-columns: minmax(0, 1fr); gap: 26px; }
 }
-@media (max-width: 480px) { .topo s { display: none; } .topo u { text-transform: capitalize; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .pal i { transform: none; }
@@ -551,7 +546,7 @@ h1, h2, h3 { font-weight: 400; }
   .corrente li { display: flex; flex-direction: column-reverse; padding-bottom: 22px !important; }
   .corrente small { position: static; white-space: normal; text-align: left; padding-top: 2px; }
   #folha .parte { overflow-x: auto; }
-  .topo > :last-child { display: none; }
+  .topo > a:last-child { display: none; }
 }
 #folha .parte .saidas td.zero { color: var(--cinza); }
 #folha .saidas td.zero span::before { content: none; }

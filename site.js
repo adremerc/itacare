@@ -76,7 +76,7 @@
   let fundo = 0, aberta = '', aoRolar = null, direto = ''; // fundo: quantas páginas foram abertas uma depois da outra
   const voltaDe = c => c.startsWith('dia-') ? 'roteiro' : PAGINAS[c].volta ?? 'painel';
   const trava = () => {
-    const p = document.body.classList.toggle('preso', folha.open || indice.open || $('#cinema').open || $('#lupa').open), v = $('.janela video');
+    const p = document.body.classList.toggle('preso', folha.open || indice.open || $('#lupa').open), v = $('.janela video');
     if (p) v.pause(); else if (!calmo && v.getAttribute('src')) toca(v);
   };
   const ehPagina = c => c in PAGINAS || DIAS.some(d => 'dia-' + d.n === c);
@@ -128,16 +128,6 @@
     const t = alvo.querySelector('h1, h2') ?? alvo; t.tabIndex = -1; t.focus({ preventScroll: true }); // o teclado e o leitor de tela vão junto
   });
 
-  /* filme */
-  const cinema = $('#cinema'), filme = $('video', cinema); reserva(filme);
-  const fechaFilme = () => { filme.pause(); if (cinema.open) cinema.close(); trava(); };
-  for (const b of $$('[data-filme]')) b.addEventListener('click', () => {
-    if (!filme.getAttribute('src')) filme.src = Math.max(screen.width, screen.height) * (devicePixelRatio || 1) < 1900 || !mouse ? 'midia/filme-720.mp4' : 'midia/filme.mp4';
-    cinema.showModal(); trava(); filme.currentTime = 0; toca(filme);
-  });
-  $('.x', cinema).addEventListener('click', fechaFilme);
-  cinema.addEventListener('cancel', e => { e.preventDefault(); fechaFilme(); });
-
   /* as praias (08): as fotos vêm do fundo e passam pela câmera */
   const mais = $('.mais'), palco = $('div', mais), conta = $('sup span', mais);
   const soltas = MAR.map((p, i) => { const im = new Image(); im.src = `midia/${p.foto}-p.jpg`; im.alt = ''; im.className = 'solta'; im.loading = 'lazy'; palco.append(im); const a = i * 2.399 + .6; return { im, x: Math.cos(a) * (.34 + (i % 3) * .05), y: Math.sin(a) * (.3 + (i % 2) * .06), i }; });
@@ -152,12 +142,12 @@
   $('.lista', sec).addEventListener('click', e => { const b = e.target.closest('button'); if (b) scrollTo({ top: sec.offsetTop + (sec.offsetHeight - innerHeight) * (+b.dataset.i + .02) / (N - 1), behavior: 'auto' }); });
 
   /* tudo que depende da rolagem */
-  const escuros = $$('.capa, .janela button, .viva, .praias, .noite'), jan = $('.janela'), cx = $('button', jan), topo = $('.topo'); let antes = scrollY, pedido = 0, ativa = -1;
+  const escuros = $$('.capa, .janela div, .viva, .praias, .noite'), jan = $('.janela'), cx = $('div', jan), topo = $('.topo'); let antes = scrollY, pedido = 0, ativa = -1;
   const rola = () => {
     pedido = 0; const y = scrollY, H = innerHeight, W = document.documentElement.clientWidth, b = parseFloat(getComputedStyle(topo).paddingLeft);
     topo.classList.toggle('some', y > 80 && y > antes); if (Math.abs(y - antes) > 3) antes = y;
     const w0 = entre(W * .165, 132, 330), h0 = w0 * .74, p = entre(y / (H * .98));
-    jan.style.marginTop = -(h0 + b) + 'px'; cx.style.width = mix(w0, W - 2 * b, p) + 'px'; cx.style.height = mix(h0, H - 2 * b, p) + 'px'; cx.classList.toggle('grande', p > .55);
+    jan.style.marginTop = -(h0 + b) + 'px'; cx.style.width = mix(w0, W - 2 * b, p) + 'px'; cx.style.height = mix(h0, H - 2 * b, p) + 'px';
     topo.classList.toggle('claro', escuros.some(s => { const c = s.getBoundingClientRect(); return c.top < 34 && c.bottom > 34; }));
     const n = $('.noite').getBoundingClientRect(); topo.classList.toggle('noturno', n.top < 34 && n.bottom > 34);
     const m = mais.getBoundingClientRect();
