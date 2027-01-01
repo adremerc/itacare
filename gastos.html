@@ -54,6 +54,6 @@
 <script src="dados.js?v=ed7b5066"></script>
 <script src="contas.js?v=eb7c6c92"></script>
 <script src="gastos.js?v=bf480381"></script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>

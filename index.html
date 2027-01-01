@@ -165,6 +165,6 @@
 <script src="capa3d.js?v=85ee0b9d"></script>
 <script src="lupa.js?v=1545727e"></script>
 <script src="site.js?v=95c0dcd7"></script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>
