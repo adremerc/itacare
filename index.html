@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Itacaré em família</title>
+<meta name="description" content="Roteiro da família em Itacaré, na Bahia: praias, marés, mapa, estrada desde Goiânia e contas.">
+<meta property="og:title" content="Itacaré em família">
+<meta property="og:description" content="Cinco dias entre a mata e o mar: roteiro, praias, marés, mapa, estrada e contas.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adremerc.github.io/itacare/">
+<meta property="og:image" content="https://adremerc.github.io/itacare/midia/capa-p.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&family=Inter+Tight:wght@400;600&family=Libre+Caslon+Display&display=swap">
+<link rel="preload" as="image" href="midia/capa.jpg">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="abre" aria-hidden="true"><div class="pilha"></div><div class="cheia"><img src="midia/capa.jpg" alt=""></div></div>
+
+<header class="topo claro">
+  <a href="#inicio"><b>itacaré</b></a>
+  <nav aria-label="Seções">
+    <a class="rola" href="#painel"><span>Painel</span></a>
+    <a class="rola" href="#roteiro"><span>Roteiro</span></a>
+    <a class="rola" href="#casa"><span>Casa</span></a>
+    <a class="rola" href="#onde"><span>Mapa</span></a>
+    <a class="rola" href="#praias"><span>Praias</span></a>
+    <a class="rola" href="#mares"><span>Marés</span></a>
+  </nav>
+  <button class="menu" aria-haspopup="dialog">Menu</button>
+  <button class="rola" data-filme aria-label="Ver o filme"><span><s>Ver o </s><u>filme</u><svg class="seta" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 9 9 1M2.5 1H9v6.5"/></svg></span></button>
+</header>
+
+<main>
+  <section class="capa" id="inicio">
+    <img src="midia/capa.jpg" alt="Vista aérea da Prainha, em Itacaré: enseada de mar verde cercada de coqueiros">
+    <canvas aria-hidden="true"></canvas>
+    <h1 data-palavras>Cinco dias em família, entre a mata e o mar.</h1>
+  </section>
+
+  <section class="janela" aria-label="Filme das praias">
+    <button data-filme aria-label="Ver o filme das praias com som">
+      <video src="midia/janela.mp4" muted loop playsinline autoplay preload="auto" tabindex="-1"></video>
+      <em>Ver o filme</em>
+    </button>
+  </section>
+
+  <section class="viagem bloco">
+    <div class="rotulo">7 a 11 de fevereiro de 2027</div>
+    <div class="texto">
+      <div class="gira" aria-hidden="true"></div>
+      <div>
+        <p data-palavras>Chegamos no domingo de Carnaval e voltamos na quinta. De manhã, piscina natural. De tarde, mata, rio e sombra.</p>
+        <p data-palavras>A lua nova é no dia 6. Por isso a maré baixa cai sempre entre 10h e pouco depois do meio-dia, e o roteiro foi montado em volta dela.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco painel" id="painel">
+    <div class="cab"><h2>O painel</h2><a class="rola" href="#contas"><span>Ver as contas<svg class="seta" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 9 9 1M2.5 1H9v6.5"/></svg></span></a></div>
+    <div class="cartoes">
+      <a href="#contas"><h3>Casa, por adulto</h3><b data-o="cota"></b><p>Joselma já pagou <span class="entra" data-o="pago"></span>. Cada um manda a sua parte para Joselma.</p><span class="vai">As contas<svg class="seta" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 9 9 1M2.5 1H9v6.5"/></svg></span></a>
+      <a href="#contas"><h3>Falta pagar na chegada</h3><b class="sai" data-o="falta"></b><p>Em dinheiro para a Val, dona da casa, no domingo, 7.</p><span class="vai">Quem paga o quê<svg class="seta" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 9 9 1M2.5 1H9v6.5"/></svg></span></a>
+      <a href="#estrada"><h3>Gasolina, por adulto</h3><b data-o="gc0"></b><p>Quem vai no Ford Ka, sem a viagem de volta. Quem vai na Duster, <span data-o="gc1"></span>. Cada carro divide a sua.</p><span class="vai">A estrada<svg class="seta" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 9 9 1M2.5 1H9v6.5"/></svg></span></a>
+      <a href="#comida"><h3>Comida, por adulto e por dia</h3><b data-o="dia0"></b><p>Cozinhando em casa. Comendo fora, <span data-o="dia2"></span>.</p><span class="vai">A comida<svg class="seta" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 9 9 1M2.5 1H9v6.5"/></svg></span></a>
+    </div>
+    <p class="geral">Com casa, ida, comida e passeios, cada adulto gasta perto de <span data-o="perto00"></span> se for no Ka ou <span data-o="perto10"></span> na Duster, cozinhando em casa. Comendo fora, <span data-o="perto02"></span> e <span data-o="perto12"></span>. A viagem de volta não está na conta.</p>
+  </section>
+
+  <section class="bloco" id="roteiro">
+    <div class="cab"><h2>O roteiro</h2><a class="rola" href="#mares"><span>Ver as marés<svg class="seta" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 9 9 1M2.5 1H9v6.5"/></svg></span></a></div>
+    <div class="ida"></div>
+    <div class="dias"></div>
+  </section>
+
+  <section class="bloco casa" id="casa">
+    <div class="cab"><h2>A casa</h2><a class="rola" href="#guia"><span>Guia da casa<svg class="seta" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 9 9 1M2.5 1H9v6.5"/></svg></span></a></div>
+    <div class="viva"><div class="preso"><picture><source media="(max-aspect-ratio: 1/1)" srcset="midia/casa-alta.jpg"><img src="midia/casa.jpg" alt="O chalé reservado, de madeira, com deck nos dois andares e árvores em volta" loading="lazy"></picture><canvas aria-hidden="true"></canvas><p class="frase"></p></div></div>
+    <div class="numeros"></div>
+    <div class="passeio" role="region" aria-label="Fotos da casa"><div class="janelao" tabindex="0"><div class="trilho"></div></div><div class="setas"><span></span><button type="button" data-lado="-1" aria-label="Fotos anteriores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" data-lado="1" aria-label="Próximas fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div></div>
+    <div class="ate"><div><h3>Da casa até a areia</h3><p class="chave"><span><i></i>de carro</span><span><i class="pe"></i>a pé, depois de estacionar</span></p></div><div class="tempos"></div></div>
+    <div class="respostas"></div>
+  </section>
+
+  <section class="bloco" id="onde">
+    <div class="cab"><h2>O mapa</h2><a class="rola" href="#mapa"><span>Abrir o mapa<svg class="seta" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 9 9 1M2.5 1H9v6.5"/></svg></span></a></div>
+    <div class="chapa grande"></div>
+    <p class="legenda">Minutos da casa até a areia, somando carro e trilha. Toquem no nome para ver a praia.</p>
+    <div class="correntes"></div>
+    <p class="comparar"><a href="#comparar">Comparar as praias lado a lado<svg class="seta" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 9 9 1M2.5 1H9v6.5"/></svg></a></p>
+  </section>
+
+  <section class="mais" id="praias"><div><h2>As praias <sup>(<span>10</span>)</sup></h2></div></section>
+  <section class="praias" aria-label="Guia das praias"><div class="tela"><div class="conta" aria-hidden="true"></div><div class="lista"></div></div></section>
+</main>
+
+<div class="noite">
+  <section class="duas" id="mares">
+    <div>
+      <h2>As marés</h2>
+      <p>O ponteiro marca a maré baixa do dia num relógio de 24 horas, e o arco, a melhor hora para as piscinas. Os pontos são as marés cheias.</p>
+    </div>
+    <div class="relogios"></div>
+  </section>
+
+  <section class="duas avisos">
+    <div><h2>Antes de ir</h2></div>
+    <div class="relogios">
+      <div class="relogio"><h3>Dois carros</h3><p>Combinem o ponto de encontro antes de sair. Quase tudo fora do centro depende da BA-001, e é Carnaval.</p></div>
+      <div class="relogio"><h3>Mesa e passeio</h3><p>Vale reservar antes: hotel da volta, jantar na Pituba, guia da Prainha e barco no Rio de Contas.</p></div>
+      <div class="relogio"><h3>Nas trilhas</h3><p>Tênis, água, repelente e protetor. Em algumas praias não pega celular: combinem antes a hora da volta.</p></div>
+      <div class="relogio"><h3>No mar</h3><p>Olhem a bandeira dos salva-vidas todo dia. Tiririca e Costa têm mar forte. A Concha é a mais calma.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="duas fim">
+      <div>Cinco dias em família<span>entre a mata e o mar</span></div>
+      <div class="relogios">
+        <nav aria-label="Rodapé"><a class="rola" href="#painel"><span>Painel</span></a><a class="rola" href="#roteiro"><span>Roteiro</span></a><a class="rola" href="#casa"><span>Casa</span></a><a class="rola" href="#onde"><span>Mapa</span></a><a class="rola" href="#praias"><span>Praias</span></a><a class="rola" href="#mares"><span>Marés</span></a></nav>
+        <nav aria-label="Páginas"><a class="rola" href="#contas"><span>As contas</span></a><a class="rola" href="#estrada"><span>A estrada</span></a><a class="rola" href="#comida"><span>A comida</span></a><a class="rola" href="#guia"><span>Guia da casa</span></a><a class="rola" href="#comparar"><span>Qual praia escolher</span></a><button class="rola" data-filme><span>Ver o filme</span></button></nav>
+      </div>
+    </div>
+    <details class="creditos">
+      <summary>Créditos e fontes</summary>
+      <p>O filme foi feito com fotografias reais de Itacaré. A câmera, as ondas e as nuvens ganharam movimento no computador.</p>
+      <p>Fotos da casa: Valdilene, proprietária, com autorização.</p>
+      <p>Fotos em domínio público: Marcio Filho, <a href="https://www.flickr.com/photos/163189519@N03/">MTur Destinos</a> (Prainha, Tiririca, Concha, farol, centro, Passarela da Vila e pôr do sol).</p>
+      <p>Marinelson Almeida Silva, <a href="https://creativecommons.org/licenses/by/2.0/deed.pt-br">CC BY 2.0</a>: <a href="https://www.flickr.com/photos/60071636@N08/8552584858">Engenhoca</a>, <a href="https://www.flickr.com/photos/60071636@N08/8552582542">Engenhoca</a>, <a href="https://www.flickr.com/photos/60071636@N08/8552602430">Itacarezinho</a> e <a href="https://www.flickr.com/photos/60071636@N08/5479688316">BA-001</a>. Cecilia Heinen, CC BY 2.0: Jeribucaçu, <a href="https://www.flickr.com/photos/10464821@N05/38928636474">1</a> e <a href="https://www.flickr.com/photos/10464821@N05/38738247035">2</a>. <a href="https://www.flickr.com/photos/55953988@N00/5595213756">deltafrut</a>, CC BY 2.0: Itacarezinho. FlaviaC, <a href="https://creativecommons.org/licenses/by/3.0/deed.pt-br">CC BY 3.0</a>: <a href="https://commons.wikimedia.org/wiki/File:PRAIA-DA-RIBEIRA.JPG">Ribeira</a>. Matheus de Souza Silva, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br">CC BY-SA 4.0</a>: <a href="https://commons.wikimedia.org/w/index.php?curid=138143953">Resende</a>. FlaviaC, CC BY 3.0: <a href="https://commons.wikimedia.org/wiki/File:CAMBOINHA.JPG">Camboinha</a>. Marinelson Almeida Silva, CC BY 2.0: <a href="https://commons.wikimedia.org/wiki/File:Cachoeira_de_Tiju%C3%ADpe_-_Itacar%C3%A9_-_Ba._(8551503859).jpg">Cachoeira do Tijuípe</a>. Maria, <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.pt-br">CC BY-SA 3.0</a>: <a href="https://commons.wikimedia.org/wiki/File:PRAIA_DO_HAVAIZINHO.JPG">Havaizinho</a>. As fotos foram recortadas e tiveram a cor ajustada.</p>
+      <p>Música: <a href="https://commons.wikimedia.org/wiki/File:Audionautix-com-ccby-sidewayssamba.mp3">Sideways Samba</a>, de Jason Shaw (Audionautix), CC BY 3.0, com corte e som de mar por cima.</p>
+      <p>Marés: previsão de <a href="https://www.temperaturadomar.pt/america-do-sul/brasil/itacare/tides/month/all/">temperaturadomar.pt</a> para Itacaré, consultada em 28 de dezembro de 2026. Não serve para navegação. Praias e trilhas: <a href="https://www.viciadaemviajar.com/?p=36371">Viciada em Viajar</a>, <a href="https://www.360meridianos.com/dica/turismo-praias-itacare-bahia">360meridianos</a>, <a href="https://www.essemundoenosso.com.br/o-que-fazer-em-itacare-bahia">Esse Mundo É Nosso</a> e <a href="https://www.maladeaventuras.com/passeios-imperdiveis-itacare-bahia/">Mala de Aventuras</a>. Carnaval de 2026: <a href="https://ilheuseventos.com.br/noticias/itacare/carnaval-de-itacare-divulga-programacao-completa-de-shows-entre-13-e-18-de-fevereiro/">Ilhéus Eventos</a>. Jeribucaçu: <a href="https://guia.melhoresdestinos.com.br/praia-de-jeribucacu-227-6243-l.html">Melhores Destinos</a>. Distâncias e tempos, da casa e da estrada: rotas do OSRM sobre o mapa dos <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>. Contorno dos estados: <a href="https://servicodados.ibge.gov.br/api/docs/malhas">IBGE</a>. Desenho do site inspirado em <a href="https://www.ouiwill.com/">ouiwill.com</a>.</p>
+      <p>Gasolina: <a href="https://agenciasertao.com/2026/12/19/preco-gasolina-bahia-19122026/">Agência Sertão</a> e <a href="https://combustivelbr.com.br/cidade/goiania-go">CombustívelBR</a>, com dados da ANP; imposto de janeiro, <a href="https://tribunadonorte.com.br/economia/desoneracao-da-gasolina-cai-de-r-089-para-r-079-por-litro-em-janeiro-de-2027/">Tribuna do Norte</a>. Consumo: <a href="https://autopapo.com.br/ford/ka-sedan/">AutoPapo</a> e catálogos da Renault. Pedágio: <a href="https://portal6.com.br/2026/12/02/quanto-custa-de-pedagio-ir-de-goiania-a-brasilia-pela-br-060-e-o-que-pode-mudar-com-o-leilao-da-rota-do-pequi/">Portal 6</a>. Paradas: <a href="https://www.folhape.com.br/noticias/prf-orienta-motoristas-na-volta-para-casa-apos-o-carnaval/316898/">Folha de Pernambuco</a>, com a PRF. Estradas, além das fontes ligadas em cada trecho: <a href="https://www.bomjesusdalapanoticias.com.br/bom-jesus-da-lapa/buracos-e-desniveis-na-br-349-geram-reclamacoes-de-motoristas-em-bom-jesus-da-lapa/">BR-349</a>, <a href="https://agenciasertao.com/2026/03/25/recuperacao-br-430/">BR-430</a>, <a href="https://www.blogdorodrigoferraz.com.br/2025/02/01/deputado-marquinho-viana-solicita-recuperacao-de-trecho-da-ba-026/">BA-026</a>, <a href="https://www.tupi.fm/brasil/br-251-acumula-36-mortes-em-cinco-meses-e-motoristas-pedem-duplicacao-urgente-da-serra-de-francisco-sa/">BR-251</a>, BR-330 em <a href="https://www.zeniltonmeira.com.br/2026/03/nota-conjunta-prf-e-dnit-interdicao.html?m=1">março</a> e em <a href="https://www.jitaunaemdia.com.br/2026/05/trecho-da-br-330-entre-ubata-e-ubaitaba.html">maio</a>. Comida: <a href="https://cafecominformacao.com.br/cesta-basica-de-salvador-sobe-1001-em-novembro-e-chega-a-r-74562/">cesta básica do Dieese</a>, <a href="https://guia.melhoresdestinos.com.br/restaurantes-em-itacare-227-2976-p.html">Melhores Destinos</a> e <a href="https://quantocustaviajar.com/brasil/itacare/alimentacao">Quanto Custa Viajar</a>. Consultas de 1º de janeiro de 2027.</p>
+      <p>Páginas das praias: <a href="https://itacarenacena.com/praias">Itacaré na Cena</a>, <a href="https://www.viciadaemviajar.com/praias-de-itacare/">Viciada em Viajar</a>, <a href="https://nextstopbrazil.com/how-to-hike-the-four-beaches-trail-in-itacare-itacarezinho-camboinha-havaizinho-and-engenhoca/">Next Stop Brazil</a>, <a href="https://cabanacorais.com.br/guia/praia-de-jeribucacu-itacare-trilha">Cabana Corais</a> e <a href="https://guia.melhoresdestinos.com.br/prainha-227-6253-l.html">Melhores Destinos</a>. Day use em Itacarezinho: <a href="https://www.maladeaventuras.com/o-que-fazer-em-itacare/">Mala de Aventuras</a> e <a href="https://www.tripadvisor.com/Attraction_Review-g667504-d2391177-Reviews-Praia_Itacarezinho-Itacare_State_of_Bahia.html">Tripadvisor</a>. Tijuípe: <a href="https://itacareturismo.com.br/cachoeira-do-tijuipe-atualizacao-de-taxas/">Itacaré Turismo</a>. Consumo mínimo: <a href="https://portalnavi.com.br/a-prefeitura-de-itacare-no-litoral-sul-da-bahia-publicou-nesta-segunda-feira-5-o-decreto-municipal-no-296-2026-que-proibe-a-exigencia-de-consumacao-minima-para-quem-quiser-utilizar-mesas-cadeira/">Portal Navi</a>. Pedágio na BR-116: <a href="https://estradas.com.br/fundo-ligado-ao-btg-pactual-vence-leilao-da-rota-2-de-julho-br-116-324-ba-com-desconto-de-1945-no-pedagio/">Estradas</a>. Barco: <a href="https://itacareturismo.com.br/passeios/cachoeira-do-cleandro/">Itacaré Turismo</a>. Hotel: <a href="https://www.kayak.com.br/Santa-Maria-da-Vitoria-Hoteis.318357.hotel.ksp">Kayak</a>.</p>
+      <p>Mapa de Itacaré: costa, ruas, trilhas e rotas dos <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>; relevo dos <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a>, com dados da NASA. O ponto da casa é aproximado.</p>
+    </details>
+  </footer>
+</div>
+
+<dialog id="folha" tabindex="-1" aria-label="Página"></dialog>
+<dialog id="indice" aria-label="Menu"><button class="x" aria-label="Fechar o menu"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 2 16 16M18 2 2 18"/></svg></button>
+  <nav aria-label="Menu"><a href="#painel">O painel</a><a href="#contas">As contas</a><a href="#estrada">A estrada</a><a href="#comida">A comida</a><a href="#roteiro">O roteiro</a><a href="#casa">A casa</a><a href="#guia">Guia da casa</a><a href="#mapa">O mapa</a><a href="#praias">As praias</a><a href="#comparar">Qual escolher</a><a href="#mares">As marés</a></nav></dialog>
+<dialog id="cinema" aria-label="Filme das praias de Itacaré"><button class="x" aria-label="Fechar o filme"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 2 16 16M18 2 2 18"/></svg></button><video controls playsinline preload="none"></video></dialog>
+
+<script src="dados.js"></script>
+<script src="praias.js"></script>
+<script src="itacare.js"></script>
+<script src="geo.js"></script>
+<script src="mapa.js"></script>
+<script src="paginas.js"></script>
+<script src="capa3d.js"></script>
+<script src="lupa.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
