@@ -4,7 +4,7 @@ const Gastos = (() => {
   const CHAVE = 'itacare-gastos', gente = CONTAS.gente, todos = gente.length, carros = ESTRADA.carros, OUTRA = GASTOS.tipos.at(-1);
   const posto = carros.map(c => GASTOS.tipos.find(t => t.startsWith('Gasolina') && t.endsWith(c[0]))); // o tipo de gasto que é a gasolina de cada carro
   const e = { quem: '', lista: [], fila: [], visto: 0 };
-  let aviso = '', confirma = '', tipo = 'gasto', antes = '', indo = false, deNovo = false, anexo = null, lendo = 0, paraQual = '';
+  let aviso = '', confirma = '', tipo = 'gasto', antes = '', indo = false, semSinal = false, deNovo = false, anexo = null, lendo = 0, paraQual = '';
   const vistas = new Map(); // comprovantes já abertos nesta visita
   try { Object.assign(e, JSON.parse(localStorage.getItem(CHAVE)) ?? {}); } catch { /* sem memória no navegador */ }
   const salva = () => { try { localStorage.setItem(CHAVE, JSON.stringify(e)); return true; } catch { return false; } };
@@ -62,13 +62,13 @@ const Gastos = (() => {
         deNovo = false; let lista = null;
         while (e.fila.length) {
           const f = e.fila[0];
-          try { lista = await chama(f); } catch (erro) { if (!erro.recusou || erro.recusou === 'ocupado') throw erro; aviso = f.acao === 'foto' ? 'O comprovante não entrou. Tentem com outra foto.' : 'Um gasto não foi aceito pela planilha e saiu da lista. Anotem de novo.'; lista = null; }
+          try { lista = await chama(f); semSinal = false; if (f.acao === 'grava') aviso = 'Anotado. Já entrou na conta de todo mundo.'; } catch (erro) { if (!erro.recusou || erro.recusou === 'ocupado') throw erro; aviso = f.acao === 'foto' ? 'O comprovante não entrou. Tentem com outra foto.' : 'Um gasto não foi aceito pela planilha e saiu da lista. Anotem de novo.'; lista = null; }
           const k = e.fila.indexOf(f); if (k >= 0) e.fila.splice(k, 1); if (lista) e.lista = lista; salva(); desenha();
         }
-        e.lista = lista ?? await chama({ acao: 'lista' }); e.visto = Date.now(); salva();
+        e.lista = lista ?? await chama({ acao: 'lista' }); semSinal = false; e.visto = Date.now(); salva();
       } while (deNovo);
       if (aviso.startsWith('Sem internet')) aviso = '';
-    } catch { aviso = `Sem internet agora. ${e.fila.length ? 'O que foi anotado está guardado neste celular e vai sozinho quando o sinal voltar.' : e.visto ? 'Os números são da última vez que abriu.' : 'A lista aparece quando o sinal voltar.'}`; } finally { indo = false; }
+    } catch { semSinal = true; aviso = `Sem internet agora. ${e.fila.length ? 'O que foi anotado está guardado neste celular e vai sozinho quando o sinal voltar.' : e.visto ? 'Os números são da última vez que abriu.' : 'A lista aparece quando o sinal voltar.'}`; } finally { indo = false; }
     desenha();
   }
   function manda(...itens) { e.fila.push(...itens); if (!salva()) aviso = 'Este celular está sem espaço. Deixem a página aberta até o comprovante ir.'; desenha(); sincroniza(); }
@@ -172,7 +172,7 @@ const Gastos = (() => {
     poe('[data-sobre-gasolina]', `Previsão com o litro a ${dinheiro(ESTRADA.litro)}. Ela não entra no acerto: só conta o que vocês anotarem quando abastecerem, dividido entre quem vai no carro.`);
     const ordem = Object.entries(classes).sort((x, y) => y[1] - x[1]);
     poe('[data-destino]', ordem.length < 2 ? '' : ordem.map(([t, v]) => `<li><span>${t}</span><b>${reais(v)}</b><span class="tira"><i style="--w:${(v / ordem[0][1] * 100).toFixed(1)}%"></i></span></li>`).join(''));
-    poe('[data-lista]', lista.length ? `<ul class="linhas">${lista.map(g => `<li><span>${g.tipo === 'pix' ? `${g.quem} mandou para ${g.entre[0]}` : limpa(g.que.startsWith(OUTRA + ': ') ? g.que.slice(OUTRA.length + 2) : g.que || 'Gasto')}<small>${g.espera ? ligada() ? 'Esperando internet' : 'Por enquanto só neste celular' : quando(g)}${g.tipo === 'pix' ? '' : `. ${g.quem} pagou, para ${entre(g.entre)}`}</small>${g.subindo && ligada() ? '<small>Enviando o comprovante</small>' : ''}${g.foto || g.subindo ? `<button type="button" class="liga" data-ver="${limpa(g.id)}">Ver comprovante</button>` : `<button type="button" class="liga" data-por="${limpa(g.id)}">Pôr comprovante</button>`}</span><b>${reais(g.valor)}</b>${toque('apaga|' + limpa(g.id), 'Apagar', 'Confirmar')}</li>`).join('')}</ul>` : `<p class="frase">${ligada() && !e.visto ? 'Abrindo a lista.' : 'Nada ainda. O primeiro gasto aparece aqui para todo mundo.'}</p>`);
+    poe('[data-lista]', lista.length ? `<ul class="linhas">${lista.map(g => `<li><span>${g.tipo === 'pix' ? `${g.quem} mandou para ${g.entre[0]}` : limpa(g.que.startsWith(OUTRA + ': ') ? g.que.slice(OUTRA.length + 2) : g.que || 'Gasto')}<small>${g.espera ? ligada() ? semSinal ? 'Esperando internet' : 'Enviando' : 'Por enquanto só neste celular' : quando(g)}${g.tipo === 'pix' ? '' : `. ${g.quem} pagou, para ${entre(g.entre)}`}</small>${g.subindo && ligada() ? '<small>Enviando o comprovante</small>' : ''}${g.foto || g.subindo ? `<button type="button" class="liga" data-ver="${limpa(g.id)}">Ver comprovante</button>` : `<button type="button" class="liga" data-por="${limpa(g.id)}">Pôr comprovante</button>`}</span><b>${reais(g.valor)}</b>${toque('apaga|' + limpa(g.id), 'Apagar', 'Confirmar')}</li>`).join('')}</ul>` : `<p class="frase">${ligada() && !e.visto ? 'Abrindo a lista.' : 'Nada ainda. O primeiro gasto aparece aqui para todo mundo.'}</p>`);
   }
 
   function envia(f) {
@@ -180,7 +180,7 @@ const Gastos = (() => {
     aviso = v <= 0 ? 'Escrevam o valor em reais, como 45,90.' : v > 2000000 ? 'O valor passou de R$ 20.000. Confiram a vírgula.' : !quem ? `Escolham quem ${pix ? 'mandou' : 'pagou'}.` : !pix && !f.que.value ? 'Escolham o que foi.' : !l.length ? pix ? 'Escolham para quem foi.' : 'Marquem entre quem dividir.' : pix && quem === l[0] ? 'Quem mandou e quem recebeu são a mesma pessoa.' : f.foto.files.length && !anexo ? 'A foto ainda está sendo preparada. Toquem em Anotar de novo.' : '';
     if (aviso) { desenha(); return; }
     const gasto = { id: novoId(), quando: new Date().toISOString(), tipo, quem, valor: v, que: pix ? '' : f.que.value + (d ? ': ' + d : ''), entre: l };
-    aviso = !ligada() ? 'Guardado neste celular. Vai para a lista de todos assim que ela for ligada.' : pix ? 'Anotado. O acerto já mudou.' : 'Anotado. Já entrou na conta de todo mundo.'; e.quem = quem;
+    aviso = !ligada() ? 'Guardado neste celular. Vai para a lista de todos assim que ela for ligada.' : 'Enviando.'; e.quem = quem;
     f.valor.value = ''; f.que.value = ''; f.detalhe.value = ''; antes = ''; marca(gente); cada(); const foto = anexo; tiraAnexo();
     manda({ acao: 'grava', gasto }, ...(foto ? [{ acao: 'foto', id: gasto.id, foto }] : []));
   }
