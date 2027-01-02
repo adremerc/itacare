@@ -19,41 +19,41 @@
 <link rel="preload" as="font" type="font/woff2" href="fontes/inter-tight.woff2" crossorigin>
 <link rel="preload" as="image" href="midia/pag-contas.jpg" media="(min-width: 761px)">
 <link rel="preload" as="image" href="midia/pag-contas-q.jpg" media="(max-width: 760px)">
-<link rel="stylesheet" href="estilo.css?v=f7434b2e">
-<link rel="stylesheet" href="gastos.css?v=dff7d055">
+<link rel="stylesheet" href="estilo.css?v=9f48c7f6">
+<link rel="stylesheet" href="gastos.css?v=1330aadf">
 </head>
 <body>
 <a class="pular" href="#anotar">Ir para o conteúdo</a>
 <header class="topo claro">
   <a href="index.html"><b>itacaré</b></a>
-  <nav aria-label="Seções">
-    <a class="rola" href="index.html#painel"><span>Custos</span></a>
-    <a class="aqui" href="gastos.html" aria-current="page">Gastos</a>
+  <nav aria-label="Abas">
+    <a class="rola" href="index.html#inicio"><span>Início</span></a>
     <a class="rola" href="index.html#roteiro"><span>Roteiro</span></a>
     <a class="rola" href="index.html#casa"><span>Casa</span></a>
-    <a class="rola" href="index.html#onde"><span>Mapa</span></a>
     <a class="rola" href="index.html#praias"><span>Praias</span></a>
+    <a class="rola" href="index.html#onde"><span>Mapa</span></a>
     <a class="rola" href="index.html#mares"><span>Marés</span></a>
+    <a class="rola" href="index.html#antes"><span>Antes de ir</span></a>
+    <a class="rola" href="gastos.html" aria-current="page"><span>Gastos</span></a>
   </nav>
   <button class="menu" type="button" aria-haspopup="dialog">Menu</button>
-  <a class="rola" href="index.html"><span>Ver a viagem</span></a>
 </header>
 
 <main id="folha" class="solta">
   <div class="alto"><picture><source media="(max-width: 760px)" srcset="midia/pag-contas-q.jpg"><img src="midia/pag-contas.jpg" alt=""></picture><h1><span>Casa Jeribucaçu, 7 a 11 de fevereiro</span>Os gastos</h1></div>
   <div id="gastos"><noscript><p style="padding: 30px 20px">Esta página precisa do JavaScript ligado. Abram o link no Chrome ou no Safari.</p></noscript></div>
-  <a class="prox" href="index.html#estrada"><span>A estrada</span><small>Próxima página</small></a>
+  <a class="prox" href="index.html"><span>A viagem</span><small>Voltar ao início</small></a>
 </main>
 
 <dialog id="comprovante" aria-label="Comprovante"><button type="button" data-fecha aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button><div data-folha></div></dialog>
 <input type="file" accept="image/*,application/pdf" data-depois hidden>
 
 <dialog id="indice" aria-label="Menu"><button class="x" aria-label="Fechar o menu"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 2 16 16M18 2 2 18"/></svg></button>
-  <nav aria-label="Menu"><a href="index.html#inicio">Início</a><a href="index.html#roteiro">O roteiro</a><a href="index.html#estrada">A estrada</a><a href="index.html#levar">O que levar</a><a href="index.html#guia">Guia da casa</a><a href="index.html#mapa">O mapa</a><a href="index.html#praias">As praias</a><a href="index.html#comparar">Qual praia escolher</a><a href="index.html#mares">As marés</a><a href="index.html#comida">A comida</a><a href="index.html#painel">Quanto custa</a><a href="gastos.html" aria-current=page>Os gastos</a></nav></dialog>
+  <nav aria-label="Menu"><a href="index.html#inicio">Início</a><a href="index.html#roteiro">O roteiro</a><a href="index.html#estrada">A estrada</a><a href="index.html#casa">A casa</a><a href="index.html#guia">Guia da casa</a><a href="index.html#praias">As praias</a><a href="index.html#onde">O mapa</a><a href="index.html#mares">As marés</a><a href="index.html#antes">Antes de ir</a><a href="index.html#levar">O que levar</a><a href="index.html#comida">A comida</a><a href="gastos.html" aria-current=page>Os gastos</a></nav></dialog>
 
 <script src="dados.js?v=707f65e3"></script>
 <script src="contas.js?v=eb7c6c92"></script>
-<script src="gastos.js?v=bf480381"></script>
+<script src="gastos.js?v=1ea8bdd2"></script>
 <script>
   // guarda o site para abrir sem sinal e troca sozinho quando sai versão nova, menos se alguém estiver anotando um gasto
   if ('serviceWorker' in navigator) {

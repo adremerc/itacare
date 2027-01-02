@@ -43,7 +43,7 @@
       gl.uniform1i(u.foto, 0); gl.uniform1i(u.mapa, 1); gl.uniform2f(u.meio, ...meio); gl.uniform1f(u.prof, prof);
       let alvo = [0, 0], cam = [0, 0], ligado = false, visivel = true, folego = 1, antes = 0, lentos = 0, n = 0;
       const mede = () => {
-        const w = tela.clientWidth, h = tela.clientHeight, r = Math.min(devicePixelRatio || 1, 3, Math.sqrt(2.6e6 / (w * h || 1))) * folego; // nítido como a tela, até onde o aparelho aguenta
+        const w = tela.clientWidth, h = tela.clientHeight; if (!w) return; const r = Math.min(devicePixelRatio || 1, 3, Math.sqrt(2.6e6 / (w * h || 1))) * folego; // nítido como a tela, até onde o aparelho aguenta
         tela.width = w * r; tela.height = h * r; gl.viewport(0, 0, tela.width, tela.height);
         const prop = w / h / razao, lx = Math.min(1, prop), sobra = (1 - lx / 1.09) / 2; gl.uniform2f(u.enq, lx, Math.min(1, 1 / prop)); gl.uniform2f(u.desvio, Math.max(-sobra, Math.min(sobra, foco - .5)), 0);
       };
@@ -66,8 +66,9 @@
 
   if (!parado) {
     const emPe = innerWidth < innerHeight;
-    vivo(document.querySelector('.capa'), emPe ? 'capa-alta' : 'capa', { ...(emPe && { razao: 1300 / 2160 }), zoom: () => .02 + Math.min(1, scrollY / innerHeight) * .16, meio: [.5, .42] });
+    const aoVer = (x, f) => new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); f(); } }).observe(x); // cada foto só carrega quando a aba dela abre
+    aoVer(document.querySelector('.capa'), () => vivo(document.querySelector('.capa'), emPe ? 'capa-alta' : 'capa', { ...(emPe && { razao: 1300 / 2160 }), zoom: () => .02 + Math.min(1, scrollY / innerHeight) * .16, meio: [.5, .42] }));
     const chale = document.querySelector('.viva');
-    new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); const alta = innerWidth < innerHeight; vivo(chale, alta ? 'casa-alta' : 'casa', { ...(alta ? { razao: 9 / 16, meio: [.5, .6], foco: .5 } : { meio: [.45, .6], foco: .5 }), zoom: () => { const r = chale.getBoundingClientRect(); return .02 + Math.min(1, Math.max(0, (innerHeight - r.top) / r.height)) * (alta ? .3 : .16); }, forca: .7, prof: .55 }); } }, { rootMargin: '800px 0px' }).observe(chale);
+    aoVer(chale, () => { const alta = innerWidth < innerHeight; vivo(chale, alta ? 'casa-alta' : 'casa', { ...(alta ? { razao: 9 / 16, meio: [.5, .6], foco: .5 } : { meio: [.45, .6], foco: .5 }), zoom: () => .02 + Math.min(1, scrollY / innerHeight) * .2, forca: .7, prof: .55 }); });
   }
 }

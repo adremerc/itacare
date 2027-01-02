@@ -7,9 +7,6 @@
   /* cada foto grande tem um corte em pé para o celular, com o nome terminado em -q; os vídeos, em -a */
   const foto = (f, resto = 'alt=""') => `<picture><source media="(max-width: 760px)" srcset="midia/${f}-q.jpg"><img src="midia/${f}.jpg" ${resto}></picture>`, clipe = n => `midia/${n}${innerWidth > 760 ? '' : '-a'}.mp4`;
 
-  /* o painel: números vivos, calculados em paginas.js */
-  mostra();
-
   /* a casa */
   const casa = $('#casa'), somaT = x => x[1] + x[2], maior = Math.max(...CASA.tempos.map(somaT));
   $('.frase', casa).textContent = CASA.fala;
@@ -30,10 +27,10 @@
   new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { $('.tempos', casa).classList.add('on'); o.disconnect(); } }, { threshold: .2 }).observe($('.tempos', casa));
 
   /* onde fica tudo: o mapa e a sequência das praias */
-  const onde = $('#onde'), MAR = PRAIAS.filter(p => !p.rio), seta = $('.painel .seta').outerHTML, largoTela = () => innerWidth > 760;
-  const mapaCasa = criaMapa($('.chapa', onde), { nomes: ['casa', 'centro', ...MAR.map(p => p.id), 'costa', 'saojose', 'tijuipe'], tempo: true, grupos: true });
-  const enquadra = () => mapaCasa.vai({ ver: largoTela() ? ['concha', 'ribeira', 'tijuipe'] : ['concha', 'ribeira', 'casa', 'itacarezinho'], largo: true, folga: largoTela() ? .92 : 1.06 }, true);
-  enquadra(); addEventListener('resize', enquadra);
+  const onde = $('#onde'), MAR = PRAIAS.filter(p => !p.rio), seta = $('.cab .seta').outerHTML, largoTela = () => innerWidth > 760;
+  let mapaCasa; const fazMapa = () => criaMapa($('.chapa', onde), { nomes: ['casa', 'centro', ...MAR.map(p => p.id), 'costa', 'saojose', 'tijuipe'], tempo: true, grupos: true });
+  const enquadra = () => mapaCasa?.vai({ ver: largoTela() ? ['concha', 'ribeira', 'tijuipe'] : ['concha', 'ribeira', 'casa', 'itacarezinho'], largo: true, folga: largoTela() ? .92 : 1.06 }, true);
+  addEventListener('resize', () => { if (!onde.hidden) { mapaCasa ??= fazMapa(); enquadra(); } }); // só se desenha com a aba aberta
   $('.correntes', onde).innerHTML = VIZINHAS.map(g => `<div class="corrente"><div><h3>${g.t}</h3><p>${g.x}</p></div><ol style="--n:${g.l.length}">${g.l.map((x, i) => i % 2 ? '' : `<li>${g.l[i + 1] ? `<small>${g.l[i + 1]}</small>` : ''}${PRAIAS.some(p => p.id === x) ? `<a href="#praia-${x}">${LUGAR[x]}</a>` : `<span>${LUGAR[x]}</span>`}</li>`).join('')}</ol></div>`).join('');
 
   /* textos que entram palavra por palavra */
@@ -76,11 +73,20 @@
   /* páginas de tela cheia: um dia (#dia-7) ou estrada, comida, guia */
   const folha = $('#folha'), indice = $('#indice'), X = '<svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 2 16 16M18 2 2 18"/></svg>';
   const nomeDoSite = document.title;
-  let fundo = 0, aberta = '', aoRolar = null, direto = ''; // fundo: quantas páginas foram abertas uma depois da outra
-  const voltaDe = c => c.startsWith('dia-') ? 'roteiro' : PAGINAS[c].volta ?? 'painel';
+  /* as abas: uma de cada vez na tela, com endereço próprio (#casa) e o botão de voltar funcionando */
+  const ABAS = { inicio: 'Início', roteiro: 'O roteiro', casa: 'A casa', praias: 'As praias', onde: 'O mapa', mares: 'As marés', antes: 'Antes de ir' }, ordem = Object.keys(ABAS), blocos = $$('[data-aba]'), barra = $('.topo nav'), rolagem = {};
+  let aba = 'inicio'; const ehAba = c => Object.hasOwn(ABAS, c), nomeDaAba = () => aba === 'inicio' ? nomeDoSite : `${ABAS[aba]} | ${nomeDoSite}`;
+  const mostraAba = (id, y = 0) => {
+    if (id !== aba) { rolagem[aba] = scrollY; aba = id; for (const b of blocos) b.hidden = b.dataset.aba !== id; scrollTo({ top: y, behavior: 'instant' }); }
+    for (const a of barra.children) { const e = a.getAttribute('href') === '#' + id; if (e) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); if (e) barra.scrollTo({ left: a.offsetLeft - (barra.clientWidth - a.offsetWidth) / 2, behavior: 'instant' }); }
+    const q = ordem[ordem.indexOf(id) + 1], segue = $('.segue'); segue.href = q ? '#' + q : 'gastos.html'; $('b', segue).textContent = q ? ABAS[q] : 'Os gastos';
+    if (!folha.open) document.title = nomeDaAba(); trava(); dispatchEvent(new Event('resize')); rola(); // quem mede a tela mede de novo
+  };
+  let fundo = 0, aberta = '', aoRolar = null; // fundo: quantas páginas foram abertas uma depois da outra
+  const voltaDe = c => c.startsWith('dia-') ? 'roteiro' : PAGINAS[c].volta ?? 'inicio';
   const trava = () => {
     const p = document.body.classList.toggle('preso', folha.open || indice.open || $('#lupa').open), v = $('.janela video');
-    if (p) v.pause(); else if (!calmo && v.getAttribute('src')) toca(v);
+    if (p || aba !== 'inicio') v.pause(); else if (!calmo && v.getAttribute('src')) toca(v);
   };
   const ehPagina = c => c in PAGINAS || DIAS.some(d => 'dia-' + d.n === c);
   const htmlDia = d => {
@@ -104,14 +110,13 @@
     try { if (nova) history.pushState({ fundo: ++fundo }, '', '#' + chave); } catch { /* sem histórico */ }
     document.title = `${pag ? pag.titulo : `${dia.sem}, ${dia.n}: ${dia.titulo}`} | ${nomeDoSite}`;
   }
-  const fechaDia = () => { if (folha.open) folha.close(); folha.innerHTML = ''; aoRolar = null; document.title = nomeDoSite; trava(); };
-  const assenta = () => { if (direto) { document.getElementById(direto)?.scrollIntoView(); direto = ''; } }; // quem chegou por um link direto sai na seção certa
-  const sai = () => { const n = fundo, c = aberta; fundo = 0; fechaDia(); if (n) history.go(-n); else { try { history.replaceState(null, '', '#' + voltaDe(c)); } catch { /* */ } } assenta(); };
+  const fechaDia = () => { if (folha.open) folha.close(); folha.innerHTML = ''; aoRolar = null; document.title = nomeDaAba(); trava(); };
+  const sai = () => { const n = fundo, c = aberta; fundo = 0; fechaDia(); if (n) history.go(-n); else { try { history.replaceState(null, '', '#' + voltaDe(c)); } catch { /* */ } mostraAba(voltaDe(c)); } };
   folha.addEventListener('scroll', () => { const x = $('.x', folha), t = $('.alto h2', folha); if (x) x.classList.toggle('escuro', t.getBoundingClientRect().top < 62); aoRolar?.(); }, { passive: true });
   addEventListener('resize', () => aoRolar?.());
   folha.addEventListener('cancel', e => { e.preventDefault(); sai(); });
   folha.addEventListener('click', e => { if (e.target.closest('[data-indice]')) { indice.showModal(); trava(); return; } const p = e.target.closest('[data-prox]'); if (p) abre(p.dataset.prox, true); else if (e.target.closest('.x')) sai(); });
-  const rota = () => { const c = location.hash.slice(1); if (c === 'contas') { location.replace('gastos.html'); return; } fundo = history.state?.fundo ?? 0; if (ehPagina(c)) abre(c); else if (folha.open) { fechaDia(); requestAnimationFrame(assenta); } };
+  const rota = () => { const c = location.hash.slice(1); if (c === 'contas' || c === 'painel') { location.replace('gastos.html'); return; } fundo = history.state?.fundo ?? 0; if (ehPagina(c)) abre(c); else { if (folha.open) fechaDia(); const id = ehAba(c) ? c : 'inicio'; mostraAba(id, rolagem[id]); } };
   addEventListener('popstate', rota);
 
   /* menu do celular */
@@ -122,57 +127,34 @@
   /* navegação */
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]'); if (!a) return;
-    const chave = a.getAttribute('href').slice(1), alvo = document.getElementById(chave); fechaMenu();
-    if (ehPagina(chave)) { e.preventDefault(); abre(chave, true); return; }
-    if (!alvo) return;
-    e.preventDefault(); const veio = folha.open; if (veio) { fundo = 0; fechaDia(); }
-    try { history.replaceState(null, '', '#' + chave); } catch { /* */ }
-    alvo.scrollIntoView({ behavior: calmo || veio ? 'auto' : 'smooth' });
-    const t = alvo.querySelector('h1, h2') ?? alvo; t.tabIndex = -1; t.focus({ preventScroll: true }); // o teclado e o leitor de tela vão junto
+    const chave = a.getAttribute('href').slice(1); fechaMenu(); e.preventDefault();
+    if (ehPagina(chave)) { abre(chave, true); return; }
+    const foca = () => { const b = blocos.find(x => !x.hidden), t = $('h1, h2', b) ?? b; t.tabIndex = -1; t.focus({ preventScroll: true }); }; // o teclado e o leitor de tela vão junto
+    if (!ehAba(chave)) { foca(); return; }
+    const veio = folha.open; if (veio) { fundo = 0; fechaDia(); }
+    if (chave === aba && !veio) { scrollTo({ top: 0, behavior: calmo ? 'auto' : 'smooth' }); return; }
+    try { history.pushState(null, '', '#' + chave); } catch { /* */ }
+    if (chave === aba) scrollTo({ top: 0, behavior: 'instant' }); else mostraAba(chave);
+    foca();
   });
 
-  /* as praias (08): as fotos vêm do fundo e passam pela câmera */
-  const mais = $('.mais'), palco = $('div', mais), conta = $('sup span', mais);
-  const soltas = MAR.map((p, i) => { const im = new Image(); im.src = `midia/${p.foto}-p.jpg`; im.alt = ''; im.className = 'solta'; im.loading = 'lazy'; palco.append(im); const a = i * 2.399 + .6; return { im, x: Math.cos(a) * (.34 + (i % 3) * .05), y: Math.sin(a) * (.3 + (i % 2) * .06), i }; });
-
-  /* praias em tela cheia */
-  const sec = $('.praias'), telaP = $('.tela', sec), N = MAR.length;
-  sec.style.height = `calc(${N * (largoTela() ? 85 : 55)}vh + 15vh)`;
-  telaP.insertAdjacentHTML('afterbegin', MAR.map(p => `<figure>${foto(p.foto, `alt="${p.nome}" loading="lazy"`)}</figure>`).join(''));
-  telaP.insertAdjacentHTML('beforeend', MAR.map(p => `<div class="fala"><p>${p.fala}</p><div><h3>${p.nome}<span>${p.como}</span></h3><a href="#praia-${p.id}">Tudo sobre a praia${seta}</a></div></div>`).join(''));
-  $('.lista', sec).innerHTML = MAR.map((p, i) => `<button data-i="${i}">${p.curto}</button>`).join('');
-  const figs = $$('figure', sec), falas = $$('.fala', sec), botoes = $$('.lista button', sec);
-  $('.lista', sec).addEventListener('click', e => { const b = e.target.closest('button'); if (b) scrollTo({ top: sec.offsetTop + (sec.offsetHeight - innerHeight) * (+b.dataset.i + .02) / (N - 1), behavior: 'auto' }); });
+  /* as praias, todas à vista: toca e abre a página dela */
+  $('#praias .grade').innerHTML = PRAIAS.map(p => { const d = DIAS.find(x => x.n === p.dia); return `<a class="praia" href="#praia-${p.id}"><picture><source media="(max-width: 760px)" srcset="midia/${p.foto}-p.jpg"><img src="midia/${p.foto}.jpg" alt="" loading="lazy"></picture><span><b>${p.nome}</b>${p.como}${d ? `<small>No roteiro: ${d.sem.toLowerCase()}, ${d.n}</small>` : ''}</span></a>`; }).join('');
 
   /* tudo que depende da rolagem */
-  const escuros = $$('.capa, .janela div, .viva, .praias, .noite'), jan = $('.janela'), cx = $('div', jan), topo = $('.topo'); let antes = scrollY, pedido = 0, ativa = -1;
+  const escuros = $$('.capa, .janela div, .viva, .noite'), jan = $('.janela'), cx = $('div', jan), topo = $('.topo'); let antes = scrollY, pedido = 0;
   const rola = () => {
     pedido = 0; const y = scrollY, H = innerHeight, W = document.documentElement.clientWidth, b = parseFloat(getComputedStyle(topo).paddingLeft);
     topo.classList.toggle('some', y > 80 && y > antes); if (Math.abs(y - antes) > 3) antes = y;
     const w0 = entre(W * .165, 132, 330), h0 = w0 * .74, p = entre(y / (H * .98));
-    jan.style.marginTop = -(h0 + b) + 'px'; cx.style.width = mix(w0, W - 2 * b, p) + 'px'; cx.style.height = mix(h0, H - 2 * b, p) + 'px';
+    if (aba === 'inicio') { jan.style.marginTop = -(h0 + b) + 'px'; cx.style.width = mix(w0, W - 2 * b, p) + 'px'; cx.style.height = mix(h0, H - 2 * b, p) + 'px'; }
     topo.classList.toggle('claro', escuros.some(s => { const c = s.getBoundingClientRect(); return c.top < 34 && c.bottom > 34; }));
     const n = $('.noite').getBoundingClientRect(); topo.classList.toggle('noturno', n.top < 34 && n.bottom > 34);
-    const m = mais.getBoundingClientRect();
-    if (m.top < H && m.bottom > 0) {
-      const q = entre((H * .75 - m.top) / (m.height - H * .25)); conta.textContent = String(Math.min(N, Math.round(q * N * 1.5))).padStart(2, '0');
-      for (const s of soltas) {
-        const k = calmo ? .62 : entre((q - s.i * .055) / .6), z = mix(-1700, 760, k);
-        s.im.style.opacity = entre(k * 6) * entre((1 - k) * 7); s.im.style.transform = `translate(-50%,-50%) translate3d(${s.x * W * 1.05}px,${s.y * H * 1.15}px,${z}px)`;
-      }
-    }
-    const r = sec.getBoundingClientRect();
-    if (r.top < H && r.bottom > 0) {
-      const f = entre(-r.top / (r.height - H)) * (N - 1);
-      figs.forEach((g, i) => { const k = i ? suave(entre((f - i + .55) / .5)) : 1; g.style.clipPath = `inset(${(1 - k) * 100}% 0 0 0)`; g.querySelector('img').style.transform = calmo ? 'none' : `translateY(${(1 - k) * 14}%) scale(${1.12 - .1 * entre(f - i + .5)})`; g.style.visibility = k > 0 && (i === N - 1 || f - i < 1.1) ? 'visible' : 'hidden'; });
-      const at = entre(Math.floor(f + .3), 0, N - 1);
-      if (at !== ativa) { ativa = at; falas.forEach((x, i) => { x.classList.toggle('on', i === at); x.inert = i !== at; }); botoes.forEach((x, i) => x.classList.toggle('on', i === at)); $('.conta', sec).textContent = `${String(at + 1).padStart(2, '0')}/${String(N).padStart(2, '0')}`; }
-    }
   };
   const pede = () => { if (!pedido) pedido = requestAnimationFrame(rola); };
   addEventListener('scroll', pede, { passive: true }); addEventListener('resize', pede); rola();
   const vj = $('.janela video'); reserva(vj); if (calmo || poupa) vj.poster = `midia/concha${largoTela() ? '' : '-q'}.jpg`; // o vídeo da janelinha só vem depois do resto, e mais leve no celular
-  if (!calmo && !poupa) { const poe = () => { vj.src = clipe('janela'); if (!document.body.classList.contains('preso')) toca(vj); }; if (document.readyState === 'complete') poe(); else addEventListener('load', poe); }
+  if (!calmo && !poupa) { const poe = () => { vj.src = clipe('janela'); if (aba === 'inicio' && !document.body.classList.contains('preso')) toca(vj); }; if (document.readyState === 'complete') poe(); else addEventListener('load', poe); }
 
   /* relógios de maré, 24 horas, meia-noite no alto */
   const hora = s => { const [h, m] = s.split(':').map(Number); return h + m / 60; };
@@ -215,10 +197,11 @@
     clearTimeout(seguro); if (abertura.isConnected) comeca();
   })();
 
-  const inicio = location.hash.slice(1);
-  if (inicio === 'contas') rota();
-  else if (ehPagina(inicio)) {
+  const inicio = location.hash.slice(1); try { history.scrollRestoration = 'manual'; } catch { /* */ }
+  if (ehPagina(inicio)) {
+    mostraAba(voltaDe(inicio));
     if (history.state?.fundo) { fundo = history.state.fundo; abre(inicio); } // recarregou a página
-    else { direto = voltaDe(inicio); try { history.replaceState(null, '', '#' + direto); } catch { /* */ } abre(inicio, true); }
-  } else if (inicio) document.getElementById(inicio)?.scrollIntoView();
+    else { try { history.replaceState(null, '', '#' + voltaDe(inicio)); } catch { /* */ } abre(inicio, true); }
+  } else if (inicio === 'contas' || inicio === 'painel') rota();
+  else mostraAba(ehAba(inicio) ? inicio : 'inicio');
 }

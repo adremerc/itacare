@@ -126,20 +126,20 @@ const Gastos = (() => {
       <div class="anexo"><label>Comprovante, se tiverem<input type="file" name="foto" accept="image/*,application/pdf"><span data-anexo>Escolher foto ou PDF</span></label><button type="button" class="liga" data-tira hidden>Tirar</button><p class="miudo">Quem tem o link do site consegue ver. Cubram CPF e chave Pix antes.</p></div>
       <button class="botao">Anotar</button></form>`;
 
-  const pagina = () => `<div class="mare" data-topo></div><nav class="atalhos" aria-label="Nesta página"><a href="#anotar">Anotar</a><a href="#acerto">Quem paga o quê</a><a href="#lista">O que foi anotado</a><a href="#gasolina">Gasolina</a><a href="#recibos">Recibos</a><a href="#previsao">Previsão</a></nav>`
-    + secao('anotar', 'Anotar um gasto', `${formulario()}<p class="aviso" role="status" data-aviso></p><p class="miudo">A casa já está na conta, com os R$ 701 da chegada. Não anotem esse dinheiro aqui. Quem mandar a sua parte para ${CONTAS.quemPagou} usa “Já mandou”, logo abaixo.</p>`)
+  const pagina = () => `<div class="mare" data-topo></div><nav class="atalhos" aria-label="Abas dos gastos"><a href="#acerto">Contas</a><a href="#anotar">Anotar um gasto</a><a href="#recibos">Recibos</a><a href="#previsao">Previsão</a></nav>`
     + secao('acerto', 'Quem paga o quê', `<p class="grande" data-frase></p><table class="acertos"><thead><tr><th>Quem</th><th>Parte na casa</th><th>Parte nos gastos</th><th>Já pagou</th><th>Agora</th></tr></thead><tbody data-pessoas></tbody></table><p class="aviso" role="status" tabindex="-1" data-aviso-acerto></p><p class="miudo"><span class="entra">Verde</span>: pago ou a receber. <span class="sai">Vermelho</span>: saída ou quem ainda falta. Quando o dinheiro for, toquem em “Já mandou” e a conta se refaz.</p>`)
-    + secao('lista', 'Tudo que foi anotado', `<div data-lista></div><ul class="barras" data-destino></ul>`)
-    + secao('gasolina', 'A gasolina de cada carro', `<div class="carros" data-carros></div><p class="miudo" data-sobre-gasolina></p>`)
     + secao('dinheiro', 'O dinheiro da casa', `<div class="tira paga" role="img" aria-label="${Math.round(calcula().pago / calcula().total * 100)}% da casa já está pago"><i style="--w:${(calcula().pago / calcula().total * 100).toFixed(1)}%"></i></div>
       <table class="extrato"><tbody>${CONTAS.pago.map(([d, t, v]) => `<tr><td>${d}</td><th>${t}</th><td class="entra">Pago por ${CONTAS.quemPagou}</td><td class="sai">${menos(dinheiro(v))}</td></tr>`).join('')}<tr><td>${CONTAS.falta[0]}</td><th>${CONTAS.falta[1]}</th><td class="sai">Falta pagar</td><td class="sai">${menos(dinheiro(CONTAS.falta[2]))}</td></tr></tbody></table>`)
+    + secao('anotar', 'Anotar um gasto', `${formulario()}<p class="aviso" role="status" data-aviso></p><p class="miudo">A casa já está na conta, com os R$ 701 da chegada. Não anotem esse dinheiro aqui. Quem mandar a sua parte para ${CONTAS.quemPagou} usa “Já mandou”, logo abaixo.</p>`)
+    + secao('lista', 'Tudo que foi anotado', `<div data-lista></div><ul class="barras" data-destino></ul>`)
     + secao('recibos', 'Os recibos da casa', `<div class="recibos">${CONTAS.recibos.map(([f, w, h, t, v, d, m]) => `<figure style="--p:${(w / h).toFixed(3)}"><button type="button" data-recibo aria-expanded="false" aria-label="Ampliar o recibo: ${t}"><img loading="lazy" decoding="async" src="midia/${f}.png" width="${w}" height="${h}" alt="Recibo de ${dinheiro(v)}, ${t}, com os dados pessoais cobertos"></button>
       <figcaption><b>${t}</b><span class="entra">Pago, ${dinheiro(v)}</span><span>${d}</span><span>${m}</span></figcaption></figure>`).join('')}</div>
       <p class="miudo">Toquem no recibo para ampliar. Sobrenomes, CPF, chave Pix, códigos e número do cartão estão cobertos. <span class="sai">Falta o recibo dos ${dinheiro(CONTAS.falta[2])}</span>, que a Val dá na chegada.</p>`)
-    + secao('previsao', 'A previsão, por adulto', `<table class="soma saidas">${topo()}<tbody>${[
+    + secao('previsao', 'A previsão, por adulto', `<p class="grande">Somando casa, ida, comida e passeios, cada adulto gasta de ${b('perto00')} a ${b('perto10')} cozinhando em casa. Comendo fora, de ${b('perto02')} a ${b('perto12')}.</p><table class="soma saidas">${topo()}<tbody>${[
       porCarro('Casa, quatro noites', iguais('cota')), porCarro('Gasolina', i => b('gc' + i), 'A ida e os passeios de carro'), porCarro('Pedágio, só a ida', i => b('pc' + i)),
       porCarro('Passeios marcados abaixo', iguais('lazerPessoa')), porCarro('Comida em Itacaré', iguais('co0'), `Cozinhando. Comendo fora, ${b('co2')}`)].join('')}</tbody>
       <tfoot>${porCarro('Total, cozinhando', i => b(`pa${i}0`))}${porCarro('Total, comendo fora', i => b(`pa${i}2`))}</tfoot></table><p class="miudo">A casa e o pedágio são valores conferidos. O resto é estimativa. A comida da estrada vai de casa. Ficam de fora a viagem de volta, a estadia em Jequié, a noite de Carnaval e as compras de cada um.</p>`)
+    + secao('gasolina', 'A gasolina de cada carro', `<div class="carros" data-carros></div><p class="miudo" data-sobre-gasolina></p>`)
     + secao('passeios', 'Os passeios', `<div class="marcas">${PASSEIOS.map(([t, d, v, q, s], i) => `<label><input type="checkbox" data-passeio="${i}"${s ? ' checked' : ''}><span>${t}<small>${d}</small></span><b>${redondo(v * q)}</b></label>`).join('')}</div><p class="soma-passeio"><span>Marcados, para o grupo</span>${b('lazer')}</p><p class="miudo">Marquem o que quiserem fazer e o total se refaz. Nas praias não se paga para entrar. O barco de quinta se combina com o barqueiro: perguntem o preço na véspera.</p>`)
     + notas([['As crianças', 'A casa foi dividida só entre os oito adultos.'], ['A gasolina', 'Quem abastecer anota aqui e marca quem vai no carro. Só essas pessoas dividem.'], ['Os recibos da casa', 'Os dois já pagos estão nesta página. Peçam à Val o recibo dos R$ 701.']]);
 
@@ -161,7 +161,7 @@ const Gastos = (() => {
     const lista = agora(), a = acerto(lista), c = calcula(), falta = soma(a.envios.map(x => x.valor)), classes = {};
     for (const g of lista) if (g.tipo === 'gasto') { const k = classe(g); classes[k] = (classes[k] ?? 0) + g.valor; }
     poe('[data-aviso]', limpa(aviso)); poe('[data-aviso-acerto]', limpa(avisoAcerto));
-    poe('[data-topo]', [[dinheiro(c.total), 'total da casa'], [cor('entra', dinheiro(c.pago)), `já pago por ${CONTAS.quemPagou}`], [cor('sai', dinheiro(c.falta)), 'falta pagar na chegada'], [reais(a.grupo), 'gasto na viagem até agora']].map(([x, y]) => `<div><b>${x}</b>${y}</div>`).join(''));
+    poe('[data-topo]', [[dinheiro(c.cota), `a casa, por adulto. No total, ${dinheiro(c.total)}`], [cor('entra', dinheiro(c.pago)), `já pago por ${CONTAS.quemPagou}`], [cor('sai', dinheiro(c.falta)), 'falta pagar na chegada'], [reais(a.grupo), 'gasto na viagem até agora']].map(([x, y]) => `<div><b>${x}</b>${y}</div>`).join(''));
     poe('[data-frase]', !falta ? 'Tudo acertado. Ninguém deve nada a ninguém.' : !lista.length ? `${CONTAS.quemPagou} pagou tudo até aqui. Cada um manda a sua parte para ${CONTAS.quemPagou}, e é desse dinheiro que saem os R$ 701 da chegada. A chave Pix, peçam direto a ela.` : `Faltam ${cor('sai', reais(falta))} para fechar. A conta junta a casa e os gastos anotados, e já desconta o que cada um pagou.`);
     const dona = CONTAS.quemPagou;
     poe('[data-pessoas]', [dona, ...gente.filter(x => x !== dona)].map(x => {
@@ -237,8 +237,15 @@ const Gastos = (() => {
 
   function comeca() { raiz.innerHTML = pagina(); mostra(); cada(); desenha(); sincroniza(); }
   comeca();
-  document.getElementById(location.hash.slice(1))?.scrollIntoView(); // gastos.html#anotar abre já no formulário
+  /* quatro abas: cada endereço (gastos.html#recibos) abre a aba onde a parte está */
+  const ABAS = { acerto: ['acerto', 'dinheiro'], anotar: ['anotar', 'lista'], recibos: ['recibos'], previsao: ['previsao', 'gasolina', 'passeios'] }, atalhos = [...$('.atalhos').children], partes = [...raiz.children].slice(2);
+  const abaDe = id => Object.keys(ABAS).find(k => ABAS[k].includes(id)) ?? 'acerto';
+  const mostraAba = id => { const a = abaDe(id); for (const p of partes) p.hidden = !(p.id ? ABAS[a].includes(p.id) : a === 'previsao'); for (const x of atalhos) if (x.hash === '#' + a) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); };
+  const vai = () => { const id = location.hash.slice(1); mostraAba(id); const p = document.getElementById(id); if (p && !ABAS[id]) p.scrollIntoView(); };
+  $('.atalhos').addEventListener('click', ev => { const a = ev.target.closest('a'); if (!a) return; ev.preventDefault(); const y = Math.min(scrollY, $('.atalhos').offsetTop - document.querySelector('.topo').offsetHeight); history.pushState(null, '', a.hash); mostraAba(a.hash.slice(1)); scrollTo({ top: y, behavior: 'instant' }); });
+  addEventListener('popstate', vai); addEventListener('hashchange', vai); vai();
   const topoDoSite = document.querySelector('.topo'), foto = document.querySelector('#folha .alto'), pintaTopo = () => topoDoSite.classList.toggle('claro', scrollY < foto.offsetHeight - 60);
+  const faixa = topoDoSite.querySelector('nav'), aqui = faixa.querySelector('[aria-current]'); faixa.scrollLeft = aqui.offsetLeft - 20;
   addEventListener('scroll', pintaTopo, { passive: true }); addEventListener('resize', pintaTopo); pintaTopo();
   return { acerto, reparte, centavos, comeca };
 })();

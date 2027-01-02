@@ -25,7 +25,7 @@ const PAGINAS = (() => {
       liga: historia,
     },
     comida: {
-      foto: 'pag-comida', sobre: 'Por adulto, por dia', titulo: 'A comida', prox: 'mapa',
+      foto: 'pag-comida', sobre: 'Por adulto, por dia', titulo: 'A comida', prox: 'mapa', volta: 'antes',
       corpo: () => faixa([[b('dia0'), 'cozinhando em casa'], [b('dia1'), 'só com o almoço fora'], [b('dia2'), 'comendo fora'], [b('economia'), 'de economia para o grupo, cozinhando os quatro dias']])
         + parte('Lado a lado', COMIDA.modos.map((m, i) => `<div class="modo"><span>${m}</span><span>${b('dia' + i)} por dia</span><i data-barra="${i}"></i></div>`).join(''))
         + parte('A conta por refeição', `<table class="soma refeicao"><thead><tr><th>Por adulto, em reais</th><th>Em casa</th><th>Almoço fora</th><th>Tudo fora</th></tr></thead><tbody>${COMIDA.refeicoes.map((r, i) => `<tr><th>${r[0]}</th>${r.slice(1).map((v, m) => `<td>${campo(`refeicao.${i}.${m}`, v, `${r[0]}, ${COMIDA.modos[m].toLowerCase()}`)}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -53,7 +53,7 @@ const PAGINAS = (() => {
         + parte('Lado a lado', `<table class="lados"><thead><tr><th>Praia</th><th>Da casa</th><th>Mar</th><th>Criança pequena</th><th>Comida</th><th>Custo</th></tr></thead><tbody>${Object.entries(COMPARA).map(([id, l]) => { const p = PRAIAS.find(x => x.id === id); return `<tr><th><a href="#praia-${id}">${p.curto}</a></th><td data-t="Da casa">${p.carro} min${p.pe ? ` + ${p.pe} a pé` : ''}</td>${['Mar', 'Criança', 'Comida', 'Custo'].map((t, i) => `<td data-t="${t}">${l[i]}</td>`).join('')}</tr>`; }).join('')}</tbody></table><p class="miudo">O custo não inclui a gasolina. Nas praias não se paga para entrar. Preços de estacionamento são aproximados e podem subir no Carnaval.</p>`),
     },
     ...Object.fromEntries(PRAIAS.map((p, i) => ['praia-' + p.id, {
-      foto: p.foto, sobre: `Da casa, ${p.carro} minutos de carro${p.pe ? ` e ${p.pe} a pé` : ''}`, titulo: p.nome, prox: i < PRAIAS.length - 1 ? 'praia-' + PRAIAS[i + 1].id : 'comparar', volta: p.rio ? 'onde' : 'praias',
+      foto: p.foto, sobre: `Da casa, ${p.carro} minutos de carro${p.pe ? ` e ${p.pe} a pé` : ''}`, titulo: p.nome, prox: i < PRAIAS.length - 1 ? 'praia-' + PRAIAS[i + 1].id : 'comparar', volta: 'praias',
       corpo: () => `<div class="mare fatos">${p.fatos.map(([x, y]) => `<div><b>${x}</b>${y}</div>`).join('')}</div>` + `<p class="grande abre">${p.abre}</p><ol class="ficha">${p.itens.map(([a, t, x]) => `<li><span>${a}</span><h3>${t}</h3><p>${x}</p></li>`).join('')}</ol>`
         + `<section class="onde"><div><h3>Onde fica</h3><p>${p.lado.length ? 'Uma do lado da outra:' : 'É a mais isolada: não tem praia vizinha por caminho fácil.'}</p>${p.lado.map(([id, x]) => `<p class="vizinha"><a href="#praia-${id}">${LUGAR[id]}</a>${x}</p>`).join('')}<p class="elos">${fora(p.pe && !p.rio ? 'Onde parar, no Google Maps' : 'Abrir no Google Maps', ...p.parar)}<a href="#mapa">Ver o mapa todo</a><a href="#dia-${p.dia}">${p.id === 'jeribucacu' ? 'A troca, na ' : 'No roteiro, '}${DIAS.find(d => d.n === p.dia).sem.toLowerCase()}</a></p></div><div class="chapa"></div></section>`,
       liga: folha => {
