@@ -127,7 +127,7 @@ const Gastos = (() => {
       <button class="botao">Anotar</button></form>`;
 
   const pagina = () => `<div class="mare" data-topo></div><nav class="atalhos" aria-label="Abas dos gastos"><a href="#acerto">Contas</a><a href="#anotar">Anotar um gasto</a><a href="#recibos">Recibos</a><a href="#previsao">Previsão</a></nav>`
-    + secao('acerto', 'Quem paga o quê', `<p class="grande" data-frase></p><table class="acertos"><thead><tr><th>Quem</th><th>Parte na casa</th><th>Parte nos gastos</th><th>Já pagou</th><th>Agora</th></tr></thead><tbody data-pessoas></tbody></table><p class="aviso" role="status" tabindex="-1" data-aviso-acerto></p><p class="miudo"><span class="entra">Verde</span>: pago ou a receber. <span class="sai">Vermelho</span>: saída ou quem ainda falta. Quando o dinheiro for, toquem em “Já mandou” e a conta se refaz.</p>`)
+    + secao('acerto', 'Quem paga o quê', `<p class="grande" data-frase></p><table class="acertos"><thead><tr><th>Quem</th><th>Parte na casa</th><th>Parte nos gastos</th><th>Já pagou</th><th>Agora</th></tr></thead><tbody data-pessoas></tbody></table><p class="aviso" role="status" tabindex="-1" data-aviso-acerto></p><p class="miudo"><span class="entra">Verde</span>: pago ou a receber. <span class="sai">Vermelho</span>: saída ou quem ainda falta. Quando o dinheiro for, toquem em “Já mandou” e a conta se refaz. Se foi sem querer, toquem em “Desfazer”.</p>`)
     + secao('dinheiro', 'O dinheiro da casa', `<div class="tira paga" role="img" aria-label="${Math.round(calcula().pago / calcula().total * 100)}% da casa já está pago"><i style="--w:${(calcula().pago / calcula().total * 100).toFixed(1)}%"></i></div>
       <table class="extrato"><tbody>${CONTAS.pago.map(([d, t, v]) => `<tr><td>${d}</td><th>${t}</th><td class="entra">Pago por ${CONTAS.quemPagou}</td><td class="sai">${menos(dinheiro(v))}</td></tr>`).join('')}<tr><td>${CONTAS.falta[0]}</td><th>${CONTAS.falta[1]}</th><td class="sai">Falta pagar</td><td class="sai">${menos(dinheiro(CONTAS.falta[2]))}</td></tr></tbody></table>`)
     + secao('anotar', 'Anotar um gasto', `${formulario()}<p class="aviso" role="status" data-aviso></p><p class="miudo">A casa já está na conta, com os R$ 701 da chegada. Não anotem esse dinheiro aqui. Quem mandar a sua parte para ${CONTAS.quemPagou} usa “Já mandou”, logo abaixo.</p>`)
@@ -167,7 +167,8 @@ const Gastos = (() => {
     poe('[data-pessoas]', [dona, ...gente.filter(x => x !== dona)].map(x => {
       const s = a.saldo[x], ja = a.pagou[x] + a.enviou[x] + (x === dona ? Math.round(c.pago * 100) : 0), cl = s < 0 ? 'sai' : 'entra';
       const falta = a.envios.filter(y => y.de === x).map(y => `<span class="linha"><span class="sai">Falta mandar ${reais(y.valor)} para ${y.para}</span>${toque(`pago|${y.de}|${y.para}|${y.valor}`, 'Já mandou', 'Confirmar', `${y.de}, ${reais(y.valor)} para ${y.para}`)}</span>`).join('');
-      const agoraDele = (s > 0 ? cor('entra', `Recebe ${reais(s)}`) : s < 0 ? falta : cor('entra', 'Pago, tudo certo')) + (x === dona ? ` e ${cor('sai', `entrega ${dinheiro(c.falta)} à Val`)}` : '') + (a.recebeu[x] ? `<small>Já recebeu ${reais(a.recebeu[x])}</small>` : '');
+      const mandou = lista.filter(g => g.tipo === 'pix' && g.quem === x), certo = !s && mandou.length === 1, volta = (g, texto) => `<span class="linha">${texto}${toque(`volta|${limpa(g.id)}`, 'Desfazer', 'Confirmar', `${x} mandou ${reais(g.valor)} para ${g.entre[0]}`)}</span>`; // marcou sem querer: desfaz ali mesmo
+      const agoraDele = (s > 0 ? cor('entra', `Recebe ${reais(s)}`) : s < 0 ? falta : certo ? volta(mandou[0], cor('entra', 'Pago, tudo certo')) : cor('entra', 'Pago, tudo certo')) + (x === dona ? ` e ${cor('sai', `entrega ${dinheiro(c.falta)} à Val`)}` : '') + (a.recebeu[x] ? `<small>Já recebeu ${reais(a.recebeu[x])}</small>` : '') + (certo ? '' : mandou.map(g => volta(g, `<span class="mandou">Mandou ${reais(g.valor)} para ${limpa(g.entre[0])}</span>`)).join(''));
       return `<tr><th class="${cl}">${x}</th><td data-t="Casa">${dinheiro(x === dona ? c.deQuemPagou : c.cota)}</td><td data-t="Gastos">${reais(a.parte[x])}</td><td data-t="Já pagou" class="${ja ? 'entra' : 'sai'}">${ja ? reais(ja) : 'Nada ainda'}</td><td>${agoraDele}</td></tr>`;
     }).join(''));
     poe('[data-carros]', carros.map((x, i) => {
@@ -217,10 +218,10 @@ const Gastos = (() => {
     const c = t.dataset.toque; if (confirma !== c) { confirma = c; desenha(); raiz.querySelector(`[data-toque="${CSS.escape(c)}"]`)?.focus({ preventScroll: true }); return; }
     confirma = ''; const [acao, x, y, v] = c.split('|');
     if (acao === 'pago') { aviso = ''; avisoAcerto = `Anotado: ${x} mandou ${reais(+v)} para ${y}.`; manda({ acao: 'grava', gasto: { id: novoId(), quando: new Date().toISOString(), tipo: 'pix', quem: x, valor: +v, que: '', entre: [y] } }); $('[data-aviso-acerto]').focus({ preventScroll: true }); $('[data-aviso-acerto]').scrollIntoView({ block: 'nearest' }); }
-    else { // se o pedido já saiu uma vez, pode ter chegado sem a resposta voltar: aí é preciso mandar apagar
+    else { if (acao === 'volta') { const g = agora().find(g => g.id === x); if (g) { aviso = ''; avisoAcerto = `Desfeito: os ${reais(g.valor)} de ${g.quem} saíram da conta.`; } } // se o pedido já saiu uma vez, pode ter chegado sem a resposta voltar: aí é preciso mandar apagar
       for (const f of e.fila.filter(f => f.acao === 'foto' && f.id === x)) sai(f);
       const f = e.fila.find(f => f.acao === 'grava' && f.gasto.id === x); if (f && !f.tentou) { sai(f); salva(); desenha(); } else manda({ acao: 'apaga', id: x });
-      $('#lista h2').tabIndex = -1; $('#lista h2').focus({ preventScroll: true });
+      const alvo = $(acao === 'volta' ? '[data-aviso-acerto]' : '#lista h2'); alvo.tabIndex = -1; alvo.focus({ preventScroll: true });
     }
   });
   const depois = document.querySelector('[data-depois]'), janela = document.querySelector('#comprovante');

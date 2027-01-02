@@ -73,6 +73,7 @@
 #gastos .acertos .linha { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 18px; }
 #gastos .acertos .linha + .linha { padding-top: 6px; }
 #gastos .acertos .liga { flex: none; min-height: 0; }
+#gastos .acertos .mandou { color: var(--cinza); }
 #gastos .acertos small { display: block; color: var(--cinza); font-size: 16px; }
 
 /* a gasolina e as barras */
